@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="amber_500">#FFFFC107</color>
+    <color name="amber_700">#FFFFA000</color>
+    <color name="black">#FF000000</color>
+    <color name="footer_dark">#FF1E5240</color>
+    <color name="footer_light">#FFB9EFD4</color>
+    <color name="green_credit">#FF4CAF50</color>
+    <color name="on_surface_light">#FF1C1B1F</color>
+    <color name="red_debit">#FFF44336</color>
+    <color name="status_aurora">#FF14523B</color>
+    <color name="surface_light">#FFF5F7FA</color>
+    <color name="teal_500">#FF009688</color>
+    <color name="teal_700">#FF00796B</color>
+    <color name="white">#FFFFFFFF</color>
+    <string name="add_transaction">Add Transaction</string>
+    <string name="amount">Amount</string>
+    <string name="app_name">MoniTracker</string>
+    <string name="cancel">Cancel</string>
+    <string name="category">Category</string>
+    <string name="credit">Input</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="date">Date</string>
+    <string name="debit">Outgo</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="grant">Grant</string>
+    <string name="loading">Loading…</string>
+    <string name="no_transactions">No transactions yet</string>
+    <string name="recent_transactions">Recent Transactions</string>
+    <string name="revoked">Revoked</string>
+    <string name="save">Save</string>
+    <string name="search_hint">Search transactions…</string>
+    <string name="settings">Settings</string>
+    <string name="sms_permission">SMS Permission</string>
+    <string name="sms_permission_desc">Allow reading SMS to automatically track payments</string>
+    <string name="spending_breakdown">Spending Breakdown</string>
+    <string name="total_balance">Total Balance</string>
+    <string name="total_received">Total Received</string>
+    <string name="total_spent">Total Spent</string>
+    <string name="transactions">Transactions</string>
+    <string name="uncategorized">Uncategorized</string>
+    <string name="vendor">Vendor</string>
+    <style name="Theme.MoniTracker" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/status_aurora</item>
+        <item name="android:navigationBarColor">@color/footer_light</item>
+    </style>
+</resources>
