@@ -1,11 +1,37 @@
 package com.monitracker.app.ui.components
 
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.monitracker.app.data.local.db.PaymentEntity
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.monitracker.app.data.local.db.PaymentEntity
+import com.monitracker.app.ui.theme.CreditGreen
+import com.monitracker.app.ui.theme.DebitRed
+import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 val categoryEmojis = mapOf(
     "Food & Dining" to "🍔", "Transport & Fuel" to "🚗", "Shopping" to "🛍️", "Entertainment" to "🎬",
@@ -15,11 +41,42 @@ val categoryEmojis = mapOf(
 
 fun emojiFor(category: String): String = categoryEmojis[category] ?: "📦"
 
-/** Format amount in Indian currency format. */
-fun formatAmount(amount: Double): String = "₹" + amount
+/** Distinct accent color per category, used for emoji chips and breakdown bars. */
+private val categoryColors = mapOf(
+    "Food & Dining" to Color(0xFFFF8A65),
+    "Transport & Fuel" to Color(0xFF4FC3F7),
+    "Shopping" to Color(0xFFBA68C8),
+    "Entertainment" to Color(0xFFF06292),
+    "Groceries" to Color(0xFF81C784),
+    "Bills & Utilities" to Color(0xFFFFD54F),
+    "Health & Pharmacy" to Color(0xFF4DD0E1),
+    "Trips" to Color(0xFF7986CB),
+    "Sports" to Color(0xFFFFB74D),
+    "Investments & EMI" to Color(0xFF9575CD),
+    "Transfers" to Color(0xFF90A4AE),
+    "Other" to Color(0xFFA1887F),
+    "Uncategorized" to Color(0xFF9E9E9E)
+)
 
 /** Return a color associated with a category (for UI chips/breaks). */
-fun colorFor(category: String): Color = Color(0xFF009688)
+fun colorFor(category: String): Color = categoryColors[category] ?: Color(0xFF9E9E9E)
+
+private val currencyFormat = NumberFormat.getNumberInstance(Locale("en", "IN")).apply {
+    minimumFractionDigits = 0
+    maximumFractionDigits = 2
+}
+
+/** Format amount in Indian currency format, e.g. ₹1,23,456.5 */
+fun formatAmount(amount: Double): String {
+    val sign = if (amount < 0) "-" else ""
+    return sign + "₹" + currencyFormat.format(kotlin.math.abs(amount))
+}
+
+private val rowTimeFormat = DateTimeFormatter.ofPattern("dd MMM, hh:mm a", Locale.ENGLISH)
+
+/** SMS delivery time (or the body-extracted time) shown on each row. */
+private fun formatRowTime(epochMs: Long): String =
+    Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).format(rowTimeFormat)
 
 @Composable
 fun CategoryBreakdownBar(
@@ -28,7 +85,30 @@ fun CategoryBreakdownBar(
     percentage: Float,
     modifier: Modifier = Modifier
 ) {
-    Text("$category: $total ($percentage%)", modifier = modifier)
+    Column(modifier = modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "${emojiFor(category)}  $category",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = formatAmount(total),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        LinearProgressIndicator(
+            progress = (percentage / 100f).coerceIn(0f, 1f),
+            color = colorFor(category),
+            trackColor = colorFor(category).copy(alpha = 0.15f),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+        )
+    }
 }
 
 @Composable
@@ -37,5 +117,56 @@ fun TransactionRow(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    Text("Txn ${payment.id}", modifier = modifier)
+    val isCredit = payment.type == "CREDIT" || payment.type == "REFUND"
+    // Rows show the SMS message time (when the bank sent it), not the scan time.
+    val timeMs = payment.smsDate ?: payment.timestamp
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(colorFor(payment.category).copy(alpha = 0.18f))
+            ) {
+                Text(emojiFor(payment.category), style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = payment.vendor.ifBlank { "Unknown" },
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = formatRowTime(timeMs),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = (if (isCredit) "+" else "-") + formatAmount(payment.amount),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (isCredit) CreditGreen else DebitRed
+            )
+        }
+    }
 }

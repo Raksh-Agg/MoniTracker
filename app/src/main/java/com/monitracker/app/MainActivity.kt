@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.monitracker.app.data.local.db.MoniTrackerDatabase
 import com.monitracker.app.data.sms.SmsInboxScanner
 import com.monitracker.app.ui.navigation.MoniTrackerApp
 import com.monitracker.app.ui.theme.MoniTrackerTheme
@@ -55,9 +56,17 @@ class MainActivity : ComponentActivity() {
     private fun scanPastMessages() {
         lifecycleScope.launch {
             try {
-                val stats = SmsInboxScanner(applicationContext).scanAll()
-                Log.i("MainActivity", "Scan result: $stats")
-                Toast.makeText(this@MainActivity, "Scanned $stats", Toast.LENGTH_LONG).show()
+                val dao = MoniTrackerDatabase.getInstance(applicationContext).paymentDao()
+                if (dao.countAll() == 0) {
+                    // First run only: populate the ledger from the inbox.
+                    val stats = SmsInboxScanner(applicationContext).scanAll()
+                    Log.i("MainActivity", "Scan result: $stats")
+                    Toast.makeText(this@MainActivity, "Scanned $stats", Toast.LENGTH_LONG).show()
+                } else {
+                    // Not a rescan — just remove duplicate rows left behind by
+                    // older builds (single fast SQL, no SMS provider access).
+                    dao.dedupeBySmsRawHash()
+                }
             } catch (e: Exception) {
                 Log.e("MainActivity", "Inbox scan failed", e)
             }

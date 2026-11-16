@@ -51,6 +51,8 @@ public final class PaymentDao_Impl implements PaymentDao {
 
   private final SharedSQLiteStatement __preparedStmtOfUpdateCategoryByVendor;
 
+  private final SharedSQLiteStatement __preparedStmtOfDedupeBySmsRawHash;
+
   private final SharedSQLiteStatement __preparedStmtOfDeleteById;
 
   private final SharedSQLiteStatement __preparedStmtOfDeleteAllPayments;
@@ -164,6 +166,14 @@ public final class PaymentDao_Impl implements PaymentDao {
       @NonNull
       public String createQuery() {
         final String _query = "UPDATE payments SET category = ? WHERE vendor LIKE '%' || ? || '%' AND (category = 'Uncategorized' OR category = '')";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfDedupeBySmsRawHash = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM payments WHERE id NOT IN (SELECT MIN(id) FROM payments GROUP BY smsRawHash)";
         return _query;
       }
     };
@@ -362,6 +372,29 @@ public final class PaymentDao_Impl implements PaymentDao {
           }
         } finally {
           __preparedStmtOfUpdateCategoryByVendor.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object dedupeBySmsRawHash(final Continuation<? super Integer> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Integer>() {
+      @Override
+      @NonNull
+      public Integer call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfDedupeBySmsRawHash.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            final Integer _result = _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return _result;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfDedupeBySmsRawHash.release(_stmt);
         }
       }
     }, $completion);
@@ -1209,6 +1242,34 @@ public final class PaymentDao_Impl implements PaymentDao {
             _result = _tmp != 0;
           } else {
             _result = false;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object countAll(final Continuation<? super Integer> $completion) {
+    final String _sql = "SELECT COUNT(*) FROM payments";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Integer>() {
+      @Override
+      @NonNull
+      public Integer call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final Integer _result;
+          if (_cursor.moveToFirst()) {
+            final int _tmp;
+            _tmp = _cursor.getInt(0);
+            _result = _tmp;
+          } else {
+            _result = 0;
           }
           return _result;
         } finally {

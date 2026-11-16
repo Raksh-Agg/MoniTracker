@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.047s</div>
+<div class="counter">0.042s</div>
 <p>duration</p>
 </div>
 </td>
@@ -76,32 +76,32 @@
 </thead>
 <tr>
 <td class="success">accepts a valid DLT header and resolves the institution</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">accepts lowercase sender ids after normalization</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">accepts unknown-but-valid 6-char suffixes with institution null (extensible registry)</td>
-<td class="success">0.002s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">categorizes Dream11 as Sports</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">categorizes IRCTC as Trips</td>
-<td class="success">0.002s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">categorizes known brands from the dictionary</td>
-<td class="success">0.002s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -111,7 +111,7 @@
 </tr>
 <tr>
 <td class="success">drops an exact re-send identical message body at the identical timestamp</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -121,7 +121,7 @@
 </tr>
 <tr>
 <td class="success">drops credit card statement and total amount due alerts</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -136,12 +136,12 @@
 </tr>
 <tr>
 <td class="success">drops promotional loan offers</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">drops refund promises (money not moved yet) even from trusted senders</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -171,17 +171,17 @@
 </tr>
 <tr>
 <td class="success">keeps bank refund confirmations asserting the money landed</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">keeps dual alerts that share an RRN but use different wording</td>
-<td class="success">0.001s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">keeps refund confirmations that mention a failed original transaction</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -196,12 +196,12 @@
 </tr>
 <tr>
 <td class="success">marks registered bank card wallet senders as known</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">normalizes seconds-based timestamps to milliseconds</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -211,22 +211,22 @@
 </tr>
 <tr>
 <td class="success">pairs self-transfer legs by shared RRN even far apart in time</td>
-<td class="success">0.002s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">parses a GPay PhonePe-style UPI P2M debit with VPA</td>
-<td class="success">0.001s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">parses a Kotak debit card grocery swipe</td>
 <td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">parses a NEFT salary credit with non-12-digit bank reference</td>
+<td class="success">parses a GPay PhonePe-style UPI P2M debit with VPA</td>
+<td class="success">0s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">parses a Kotak debit card grocery swipe</td>
 <td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">parses a NEFT salary credit with non-12-digit bank reference</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -236,17 +236,17 @@
 </tr>
 <tr>
 <td class="success">parses a Paytm UPI transaction (made a UPI transaction)</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">parses a Paytm Wallet debit</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">parses an AMEX card via Card ending format</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -256,12 +256,12 @@
 </tr>
 <tr>
 <td class="success">parses an Axis credit card entertainment spend</td>
-<td class="success">0s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">parses an HDFC debit card swipe</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -271,7 +271,7 @@
 </tr>
 <tr>
 <td class="success">parses an IRCTC booking via the info merchant pattern</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -281,7 +281,7 @@
 </tr>
 <tr>
 <td class="success">parses an incoming UPI credit from a person</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -296,17 +296,17 @@
 </tr>
 <tr>
 <td class="success">rejects 10-digit mobile-number senders</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">rejects shortcodes and alpha senders without a DLT prefix</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">returns a confidence score reflecting field coverage</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -321,7 +321,7 @@
 </tr>
 <tr>
 <td class="success">strips the BILLDESK gateway prefix (utility bill)</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -349,7 +349,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.5</a> at 15-Nov-2026, 2:44:18 pm</p>
+<a href="http://www.gradle.org">Gradle 8.5</a> at 16-Nov-2026, 6:01:09 pm</p>
 </div>
 </div>
 </body>

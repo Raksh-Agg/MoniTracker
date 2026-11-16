@@ -65,6 +65,14 @@ interface PaymentDao {
     @Query("SELECT COUNT(*) FROM payments WHERE smsRawHash = :smsRawHash")
     suspend fun existsBySmsRawHash(smsRawHash: Int): Boolean
 
+    @Query("SELECT COUNT(*) FROM payments")
+    suspend fun countAll(): Int
+
+    /** Removes duplicate rows created by rescans in older builds: keeps the
+     *  oldest row per identical SMS body hash. Returns rows deleted. */
+    @Query("DELETE FROM payments WHERE id NOT IN (SELECT MIN(id) FROM payments GROUP BY smsRawHash)")
+    suspend fun dedupeBySmsRawHash(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(payment: PaymentEntity): Long
 
