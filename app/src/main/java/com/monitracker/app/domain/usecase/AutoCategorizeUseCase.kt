@@ -6,7 +6,8 @@ import com.monitracker.app.data.local.db.MerchantCategoryEntity
 class AutoCategorizeUseCase(
     private val merchantCategoryDao: MerchantCategoryDao
 ) {
-    // Expanded vendor-to-category mapping for Indian context
+    // Expanded vendor-to-category mapping for Indian context.
+    // Values use ONLY the 13 canonical app categories.
     private val vendorCategoryMap = mapOf(
         // Shopping
         "amazon" to "Shopping",
@@ -23,36 +24,56 @@ class AutoCategorizeUseCase(
         "reliance digital" to "Shopping",
 
         // Food & Dining
-        "zomato" to "Food",
-        "swiggy" to "Food",
-        "swiggy.com" to "Food",
-        "foodpanda" to "Food",
-        "ubereats" to "Food",
-        "dominos" to "Food",
-        "mcdonalds" to "Food",
-        "kfc" to "Food",
-        "restaurant" to "Food",
-        "food" to "Food",
-        "dining" to "Food",
-        "catering" to "Food",
+        "zomato" to "Food & Dining",
+        "swiggy" to "Food & Dining",
+        "swiggy.com" to "Food & Dining",
+        "foodpanda" to "Food & Dining",
+        "ubereats" to "Food & Dining",
+        "dominos" to "Food & Dining",
+        "mcdonalds" to "Food & Dining",
+        "kfc" to "Food & Dining",
+        "restaurant" to "Food & Dining",
+        "food" to "Food & Dining",
+        "dining" to "Food & Dining",
+        "catering" to "Food & Dining",
 
-        // Travel
-        "uber" to "Travel",
-        "ola" to "Travel",
-        "olacabs" to "Travel",
-        "irctc" to "Travel",
-        "irctc.co.in" to "Travel",
-        "makemytrip" to "Travel",
-        "makemytrip.com" to "Travel",
-        "goibibo" to "Travel",
-        "cleartrip" to "Travel",
-        "redbus" to "Travel",
-        "airline" to "Travel",
-        "flight" to "Travel",
-        "spicejet" to "Travel",
-        "indigo" to "Travel",
-        "goair" to "Travel",
-        "vistara" to "Travel",
+        // Local transport (cabs, autos, metro)
+        "uber" to "Transport",
+        "ola" to "Transport",
+        "olacabs" to "Transport",
+        "rapido" to "Transport",
+        "metro" to "Transport",
+
+        // Fuel stations
+        "petrol" to "Fuel",
+        "fuel" to "Fuel",
+        "diesel" to "Fuel",
+        "indianoil" to "Fuel",
+        "indian oil" to "Fuel",
+        "hp petrol" to "Fuel",
+        "hpcl" to "Fuel",
+        "bharat petroleum" to "Fuel",
+        "bpcl" to "Fuel",
+        "shell" to "Fuel",
+
+        // Trips (flights, trains, buses, hotels)
+        "irctc" to "Trips",
+        "irctc.co.in" to "Trips",
+        "makemytrip" to "Trips",
+        "makemytrip.com" to "Trips",
+        "goibibo" to "Trips",
+        "cleartrip" to "Trips",
+        "redbus" to "Trips",
+        "abhibus" to "Trips",
+        "ixigo" to "Trips",
+        "airline" to "Trips",
+        "flight" to "Trips",
+        "spicejet" to "Trips",
+        "indigo" to "Trips",
+        "goair" to "Trips",
+        "vistara" to "Trips",
+        "oyo" to "Trips",
+        "airbnb" to "Trips",
 
         // Entertainment
         "netflix" to "Entertainment",
@@ -81,26 +102,36 @@ class AutoCategorizeUseCase(
         "dmart" to "Groceries",
         "spencers" to "Groceries",
 
-        // Recharge & Bills
-        "paytm" to "Recharge",
-        "google pay" to "Transfer",
-        "gpay" to "Transfer",
-        "phonepe" to "Transfer",
-        "phone pe" to "Transfer",
-        "upi" to "Transfer",
-        "recharge" to "Recharge",
-        "electricity" to "Utilities",
-        "gas" to "Utilities",
-        "water" to "Utilities",
-        "broadband" to "Utilities",
-        "internet" to "Utilities",
-        "mobile" to "Recharge",
-        "dth" to "Recharge",
+        // Bills & utilities (incl. recharges)
+        "recharge" to "Bills & Utilities",
+        "electricity" to "Bills & Utilities",
+        "gas" to "Bills & Utilities",
+        "water" to "Bills & Utilities",
+        "broadband" to "Bills & Utilities",
+        "internet" to "Bills & Utilities",
+        "mobile" to "Bills & Utilities",
+        "dth" to "Bills & Utilities",
+        "bill pay" to "Bills & Utilities",
+        "airtel" to "Bills & Utilities",
+        "jio" to "Bills & Utilities",
+        "vodafone" to "Bills & Utilities",
+        "vi" to "Bills & Utilities",
 
-        // Finance & Insurance
-        "insurance" to "Insurance",
-        "life insurance" to "Insurance",
-        "health insurance" to "Insurance",
+        // Financial commitments
+        "insurance" to "Investments & EMI",
+        "life insurance" to "Investments & EMI",
+        "health insurance" to "Investments & EMI",
+        "emi" to "Investments & EMI",
+        "loan" to "Investments & EMI",
+        "dividend" to "Investments & EMI",
+        "mutual fund" to "Investments & EMI",
+        "sip" to "Investments & EMI",
+        "stock" to "Investments & EMI",
+        "5paisa" to "Investments & EMI",
+        "zerodha" to "Investments & EMI",
+        "groww" to "Investments & EMI",
+        "upstox" to "Investments & EMI",
+
         // Bank names: SMS from banks are usually service charges, interest credits
         // or statement alerts - "Other" is safer than guessing a spend category.
         "bank" to "Other",
@@ -110,22 +141,19 @@ class AutoCategorizeUseCase(
         "axis" to "Other",
         "kotak" to "Other",
 
-        // Salary & Income
-        "salary" to "Salary",
-        "payroll" to "Salary",
-        "income" to "Salary",
+        // Income has no dedicated category — bucket under Other.
+        "salary" to "Other",
+        "payroll" to "Other",
+        "income" to "Other",
 
-        // Investment
-        "dividend" to "Investment",
-        "mutual fund" to "Investment",
-        "sip" to "Investment",
-        "stock" to "Investment",
-        "5paisa" to "Investment",
-        "zerodha" to "Investment",
-
-        // Transfer
-        "transfer" to "Transfer",
-        "amt transferred" to "Transfer",
+        // Person-to-person / account movements
+        "google pay" to "Transfers",
+        "gpay" to "Transfers",
+        "phonepe" to "Transfers",
+        "phone pe" to "Transfers",
+        "upi" to "Transfers",
+        "transfer" to "Transfers",
+        "amt transferred" to "Transfers",
     )
 
     suspend fun getCategory(vendor: String): String {
@@ -141,8 +169,8 @@ class AutoCategorizeUseCase(
         }
 
         // Default fallback based on transaction type
-        return if (lowerVendor.contains("salary") || lowerVendor.contains("income")) "Salary"
-            else if (lowerVendor.contains("transfer") || lowerVendor.contains("upi")) "Transfer"
+        return if (lowerVendor.contains("salary") || lowerVendor.contains("income")) "Other"
+            else if (lowerVendor.contains("transfer") || lowerVendor.contains("upi")) "Transfers"
             else "Uncategorized"
     }
 

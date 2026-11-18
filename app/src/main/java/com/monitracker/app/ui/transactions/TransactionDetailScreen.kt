@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -40,8 +42,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,8 +62,10 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private val fullDateTimeFormat = SimpleDateFormat("EEEE, dd MMM yyyy, hh:mm a", Locale.ENGLISH)
-private val fullDateFormat = SimpleDateFormat("EEEE, dd MMM yyyy", Locale.ENGLISH)
+private val fullDateTimeFormat = SimpleDateFormat("EEE, dd MMM yyyy, hh:mm a", Locale.ENGLISH)
+private val fullDateFormat = SimpleDateFormat("EEE, dd MMM yyyy", Locale.ENGLISH)
+/** Compact time+amount preview used in the "apply to past transactions" dialog. */
+private val rowPreviewFormat = SimpleDateFormat("dd MMM, hh:mm a", Locale.ENGLISH)
 
 @Composable
 fun TransactionDetailScreen(
@@ -66,7 +74,7 @@ fun TransactionDetailScreen(
 ) {
     val payment by viewModel.payment.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
-    val uncategorizedCount by viewModel.uncategorizedCount.collectAsStateWithLifecycle()
+    val pastTransactions by viewModel.pastTransactions.collectAsStateWithLifecycle()
 
     // Not-found state (no early return inside a composable lambda — that
     // unbalances compose groups and corrupts the slot table on recompose).
@@ -121,7 +129,7 @@ fun TransactionDetailScreen(
             )
         }
 
-        val isCredit = p.type == "CREDIT"
+        val isCredit = p.type == "CREDIT" || p.type == "REFUND"
         val amountColor = if (isCredit) CreditGreen else DebitRed
 
         // Header: emoji + vendor + amount
@@ -179,7 +187,15 @@ fun TransactionDetailScreen(
                         append(fullDateTimeFormat.format(Date(p.smsDate)))
                     }
                 }
-                DetailRow("Date & time", dateText)
+                // Centered date/time header — no label, distinct color.
+                Text(
+                    text = dateText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant
@@ -193,11 +209,64 @@ fun TransactionDetailScreen(
                     "Sender",
                     p.sender.ifBlank { "Not recorded" }
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                )
-                DetailRow("Transaction ID", "#${p.id}")
+
+                // Monix-extracted SMS fields — shown when the message had them.
+                if (!p.institution.isNullOrBlank()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Bank / institution", p.institution)
+                }
+                if (!p.merchantName.isNullOrBlank() && p.merchantName != p.vendor) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Merchant (matched)", p.merchantName)
+                }
+                if (!p.rawMerchant.isNullOrBlank() && p.rawMerchant != p.vendor) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Merchant (from SMS)", p.rawMerchant)
+                }
+                if (!p.upiVpa.isNullOrBlank()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("UPI VPA", p.upiVpa)
+                }
+                if (p.availableBalance != null) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Balance after txn", formatAmount(p.availableBalance))
+                }
+                if (p.isSelfTransfer) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Self transfer", "Yes (internal movement)")
+                }
+                if (p.isReversed) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Reversed by refund", "Yes")
+                }
+                if (p.senderUnknown) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    DetailRow("Sender status", "Unregistered (excluded from totals)")
+                }
             }
         }
 
@@ -211,24 +280,36 @@ fun TransactionDetailScreen(
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             var vendor by remember(p.id) { mutableStateOf(p.vendor) }
             var notes by remember(p.id) { mutableStateOf(p.notes) }
-            var category by remember(p.id) {
-                mutableStateOf(p.category.ifBlank { "Uncategorized" })
-            }
-            var applyToAll by remember(p.id) { mutableStateOf(false) }
             var confirmDelete by remember { mutableStateOf(false) }
 
-            // Autosave: persist edits shortly after the last change instead of
-            // requiring a Save button. applyToAll is a key too so checking it
-            // applies the category immediately.
-            LaunchedEffect(vendor, notes, category, applyToAll) {
-                if (vendor != p.vendor || notes != p.notes ||
-                    category != p.category || applyToAll
-                ) {
+            // Pending "apply to past transactions?" request: holds the exact
+            // vendor+category pair to spread. Null = no dialog.
+            var applyRequest by remember(p.id) { mutableStateOf<Pair<String, String>?>(null) }
+
+            val focusManager = LocalFocusManager.current
+            var vendorWasFocused by remember(p.id) { mutableStateOf(false) }
+            // Vendor commits ONLY when the user finishes typing: the Tick
+            // (Done) key on the keyboard, or when focus leaves the field.
+            // Mid-typing autosave kept popping the "apply to past?" dialog
+            // after every keystroke burst — that's gone now.
+            fun commitVendor() {
+                val clean = vendor.trim()
+                if (clean == p.vendor) return
+                if (clean.isEmpty()) {
+                    vendor = p.vendor
+                    return
+                }
+                viewModel.saveVendor(clean)
+                if (pastTransactions.isNotEmpty()) {
+                    applyRequest = clean to p.category
+                }
+            }
+
+            // Notes keep autosave (no dialog is ever raised for them).
+            LaunchedEffect(notes) {
+                if (notes != p.notes) {
                     delay(600)
-                    viewModel.save(vendor, category, notes, applyToAll)
-                    // One-shot: don't re-apply to the other transactions on
-                    // the next unrelated edit.
-                    applyToAll = false
+                    viewModel.saveNotes(notes)
                 }
             }
 
@@ -237,17 +318,32 @@ fun TransactionDetailScreen(
                 onValueChange = { vendor = it },
                 label = { Text("Vendor") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { state ->
+                        // Leaving the field (tap-away, Done key, another field)
+                        // commits the vendor name.
+                        if (vendorWasFocused && !state.isFocused) commitVendor()
+                        vendorWasFocused = state.isFocused
+                    }
             )
             Spacer(modifier = Modifier.height(8.dp))
 
             var expanded by remember { mutableStateOf(false) }
             CategoryDropdown(
                 categories = categories.map { it.name },
-                selected = category,
+                selected = p.category.ifBlank { "Uncategorized" },
                 expanded = expanded,
                 onExpandedChange = { expanded = it },
-                onSelect = { category = it; expanded = false }
+                onSelect = {
+                    expanded = false
+                    viewModel.saveCategory(it)
+                    if (pastTransactions.isNotEmpty()) {
+                        applyRequest = p.vendor to it
+                    }
+                }
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -264,24 +360,65 @@ fun TransactionDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Exclude from totals",
+                    text = if (p.senderUnknown)
+                        "Exclude from totals (unregistered sender — always excluded)"
+                    else "Exclude from totals",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
-                Switch(checked = p.isExcluded, onCheckedChange = viewModel::setExcluded)
+                Switch(
+                    checked = p.isExcluded || p.senderUnknown,
+                    onCheckedChange = viewModel::setExcluded,
+                    // Unregistered senders are enforced-excluded; the switch
+                    // is locked so the flag and the totals stay consistent.
+                    enabled = !p.senderUnknown
+                )
             }
 
-            if (uncategorizedCount > 0) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(checked = applyToAll, onCheckedChange = { applyToAll = it })
-                    Text(
-                        text = "Also update $uncategorizedCount uncategorized transaction(s) from this vendor",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+            val pendingApply = applyRequest
+            if (pendingApply != null) {
+                val past = pastTransactions
+                AlertDialog(
+                    onDismissRequest = { applyRequest = null },
+                    title = { Text("Change past transactions too?") },
+                    text = {
+                        Column {
+                            Text(
+                                text = "You changed the vendor/category of this transaction. " +
+                                    "${past.size} past transaction(s) share this merchant address:",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            // Brief preview: time + amount per past transaction.
+                            past.take(6).forEach { row ->
+                                Text(
+                                    text = rowPreviewFormat.format(java.util.Date(row.smsDate ?: row.timestamp)) +
+                                        "  ·  " + formatAmount(row.amount),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (past.size > 6) {
+                                Text(
+                                    text = "…and ${past.size - 6} more",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            applyRequest = null
+                            viewModel.applyToAllPast(pendingApply.first, pendingApply.second)
+                        }) { Text("Update all ${past.size}") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { applyRequest = null }) {
+                            Text("Only this one")
+                        }
+                    }
+                )
             }
 
             OutlinedButton(

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MoniTracker — Color Reference</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 24px; background: #fafafa; color: #1c1b1f; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #555; margin-bottom: 24px; }
+  h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1100px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 8px; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+  th { background: #f0f0f0; font-weight: 600; }
+  .swatch { width: 46px; height: 28px; border-radius: 6px; border: 1px solid rgba(0,0,0,.15); cursor: pointer; }
+  code { background: #f2f2f2; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .light-col { background: #fff; }
+  .dark-col { background: #121212; color: #eee; }
+  .dark-col td { border-bottom-color: #2a2a2a; }
+  .dark-col th { background: #1e1e1e; }
+  .dark-col code { background: #262626; color: #ddd; }
+  .note { max-width: 1100px; font-size: 13px; color: #555; margin: 6px 0 16px; }
+</style>
+</head>
+<body>
+
+<h1>MoniTracker — all colors in the project</h1>
+<div class="sub">Click any swatch to copy its hex value. Edit the source file listed in each row to actually change the app.</div>
+
+<!-- ==================== THEME ACCENTS ==================== -->
+<h2>1. Theme accents — <code>app/src/main/java/com/monitracker/app/ui/theme/Theme.kt</code></h2>
+<table>
+  <tr><th>Swatch</th><th>Hex</th><th>Name</th><th>Used for</th></tr>
+  <tr><td class="swatch" style="background:#4CAF50" onclick="copyHex('#4CAF50')"></td><td><code>#FF4CAF50</code></td><td><code>CreditGreen</code></td><td>Credit amounts (+), Credits filter chip, detail amount for credits</td></tr>
+  <tr><td class="swatch" style="background:#F44336" onclick="copyHex('#F44336')"></td><td><code>#FFF44336</code></td><td><code>DebitRed</code></td><td>Debit amounts (−), unknown-sender marker, delete button, error color (light)</td></tr>
+  <tr><td class="swatch" style="background:#6ADC99" onclick="copyHex('#6ADC99')"></td><td><code>#FF6ADC99</code></td><td><code>AuroraGreen</code></td><td>App accent — <b>dark mode primary</b> (dashboard headline, buttons)</td></tr>
+  <tr><td class="swatch" style="background:#149E63" onclick="copyHex('#149E63')"></td><td><code>#FF149E63</code></td><td><code>PrimaryAurora</code></td><td>App accent — <b>light mode primary</b> (dashboard headline, buttons)</td></tr>
+</table>
+
+<!-- ==================== LIGHT SCHEME ==================== -->
+<h2>2. Light color scheme — <code>Theme.kt</code> (<code>LightColors</code>)</h2>
+<table>
+  <tr><th>Swatch</th><th>Hex</th><th>Role</th><th>Where it shows up</th></tr>
+  <tr><td class="swatch" style="background:#149E63" onclick="copyHex('#149E63')"></td><td><code>#FF149E63</code></td><td><code>primary</code> (= PrimaryAurora)</td><td>Buttons (Rescan), center-aligned date/time on detail card, selected tab</td></tr>
+  <tr><td class="swatch" style="background:#FFFFFF" onclick="copyHex('#FFFFFF')"></td><td><code>#FFFFFFFF</code></td><td><code>onPrimary</code> (Color.White)</td><td>Text/icons on primary buttons</td></tr>
+  <tr><td class="swatch" style="background:#B9EFD4" onclick="copyHex('#B9EFD4')"></td><td><code>#FFB9EFD4</code></td><td><code>primaryContainer</code></td><td>Bottom navigation bar (light)</td></tr>
+  <tr><td class="swatch" style="background:#0B2E1F" onclick="copyHex('#0B2E1F')"></td><td><code>#FF0B2E1F</code></td><td><code>onPrimaryContainer</code></td><td>Bottom-nav labels/icons (light)</td></tr>
+  <tr><td class="swatch" style="background:#3F6254" onclick="copyHex('#3F6254')"></td><td><code>#FF3F6254</code></td><td><code>secondary</code></td><td>Secondary theme color</td></tr>
+  <tr><td class="swatch" style="background:#456273" onclick="copyHex('#456273')"></td><td><code>#FF456273</code></td><td><code>tertiary</code></td><td>Tertiary theme color</td></tr>
+  <tr><td class="swatch" style="background:#F44336" onclick="copyHex('#F44336')"></td><td><code>#FFF44336</code></td><td><code>error</code> (= DebitRed)</td><td>Error states</td></tr>
+</table>
+<div class="note">All other Material3 roles (surface, surfaceVariant, onSurface, onSurfaceVariant, outline…) use <b>Material defaults</b>. To override them, add e.g. <code>surface = Color(...)</code> inside <code>lightColorScheme(...)</code> in Theme.kt.</div>
+
+<!-- ==================== DARK SCHEME ==================== -->
+<h2>3. Dark color scheme — <code>Theme.kt</code> (<code>DarkColors</code>)</h2>
+<table class="dark-col">
+  <tr><th>Swatch</th><th>Hex</th><th>Role</th><th>Where it shows up</th></tr>
+  <tr><td class="swatch" style="background:#6ADC99" onclick="copyHex('#6ADC99')"></td><td><code>#FF6ADC99</code></td><td><code>primary</code> (= AuroraGreen)</td><td>Buttons, detail date/time, dashboard headline (dark)</td></tr>
+  <tr><td class="swatch" style="background:#0B2E1F" onclick="copyHex('#0B2E1F')"></td><td><code>#FF0B2E1F</code></td><td><code>onPrimary</code></td><td>Text on primary buttons (dark)</td></tr>
+  <tr><td class="swatch" style="background:#1E5240" onclick="copyHex('#1E5240')"></td><td><code>#FF1E5240</code></td><td><code>primaryContainer</code></td><td>Bottom navigation bar (dark)</td></tr>
+  <tr><td class="swatch" style="background:#A9F0CE" onclick="copyHex('#A9F0CE')"></td><td><code>#FFA9F0CE</code></td><td><code>onPrimaryContainer</code></td><td>Bottom-nav labels/icons (dark)</td></tr>
+  <tr><td class="swatch" style="background:#B2CCC5" onclick="copyHex('#B2CCC5')"></td><td><code>#FFB2CCC5</code></td><td><code>secondary</code></td><td>Secondary theme color (dark)</td></tr>
+  <tr><td class="swatch" style="background:#AECCE1" onclick="copyHex('#AECCE1')"></td><td><code>#FFAECCE1</code></td><td><code>tertiary</code></td><td>Tertiary theme color (dark)</td></tr>
+  <tr><td class="swatch" style="background:#EF9A9A" onclick="copyHex('#EF9A9A')"></td><td><code>#FFEF9A9A</code></td><td><code>error</code></td><td>Error states (dark)</td></tr>
+</table>
+
+<!-- ==================== CATEGORY COLORS ==================== -->
+<h2>4. Category colors — <code>app/src/main/java/com/monitracker/app/ui/components/Components.kt</code> (<code>categoryColors</code>)</h2>
+<table>
+  <tr><th>Swatch</th><th>Hex</th><th>Category</th><th>Emoji</th><th>Used for</th></tr>
+  <tr><td class="swatch" style="background:#FF8A65" onclick="copyHex('#FFFF8A65')"></td><td><code>#FFFF8A65</code></td><td>Food &amp; Dining</td><td>🍔</td><td rowspan="14" style="vertical-align:top">Emoji chip background tint (chip @ 18% alpha on transaction rows, 15% on detail card) and dashboard breakdown bars (track @ 15% alpha)</td></tr>
+  <tr><td class="swatch" style="background:#4FC3F7" onclick="copyHex('#FF4FC3F7')"></td><td><code>#FF4FC3F7</code></td><td>Transport</td><td>🚗</td></tr>
+  <tr><td class="swatch" style="background:#FF7043" onclick="copyHex('#FFFF7043')"></td><td><code>#FFFF7043</code></td><td>Fuel</td><td>⛽</td></tr>
+  <tr><td class="swatch" style="background:#BA68C8" onclick="copyHex('#FFBA68C8')"></td><td><code>#FFBA68C8</code></td><td>Shopping</td><td>🛍️</td></tr>
+  <tr><td class="swatch" style="background:#F06292" onclick="copyHex('#FFF06292')"></td><td><code>#FFF06292</code></td><td>Entertainment</td><td>🎬</td></tr>
+  <tr><td class="swatch" style="background:#81C784" onclick="copyHex('#FF81C784')"></td><td><code>#FF81C784</code></td><td>Groceries</td><td>🛒</td></tr>
+  <tr><td class="swatch" style="background:#FFD54F" onclick="copyHex('#FFFFD54F')"></td><td><code>#FFFFD54F</code></td><td>Bills &amp; Utilities</td><td>💡</td></tr>
+  <tr><td class="swatch" style="background:#4DD0E1" onclick="copyHex('#FF4DD0E1')"></td><td><code>#FF4DD0E1</code></td><td>Health &amp; Pharmacy</td><td>🏥</td></tr>
+  <tr><td class="swatch" style="background:#7986CB" onclick="copyHex('#FF7986CB')"></td><td><code>#FF7986CB</code></td><td>Trips</td><td>✈️</td></tr>
+  <tr><td class="swatch" style="background:#FFB74D" onclick="copyHex('#FFFFB74D')"></td><td><code>#FFFFB74D</code></td><td>Sports</td><td>🏅</td></tr>
+  <tr><td class="swatch" style="background:#9575CD" onclick="copyHex('#FF9575CD')"></td><td><code>#FF9575CD</code></td><td>Investments &amp; EMI</td><td>📈</td></tr>
+  <tr><td class="swatch" style="background:#90A4AE" onclick="copyHex('#FF90A4AE')"></td><td><code>#FF90A4AE</code></td><td>Transfers</td><td>🔄</td></tr>
+  <tr><td class="swatch" style="background:#A1887F" onclick="copyHex('#FFA1887F')"></td><td><code>#FFA1887F</code></td><td>Other</td><td>📦</td></tr>
+  <tr><td class="swatch" style="background:#9E9E9E" onclick="copyHex('#FF9E9E9E')"></td><td><code>#FF9E9E9E</code></td><td>Uncategorized</td><td>❓</td></tr>
+</table>
+<div class="note"><code>Uncategorized</code> is also the fallback in <code>colorFor()</code> for any unknown category name.</div>
+
+<!-- ==================== XML RESOURCES ==================== -->
+<h2>5. XML resource colors — <code>app/src/main/res/values/colors.xml</code></h2>
+<table>
+  <tr><th>Swatch</th><th>Hex</th><th>Name</th><th>Used for</th></tr>
+  <tr><td class="swatch" style="background:#009688" onclick="copyHex('#FF009688')"></td><td><code>#FF009688</code></td><td><code>teal_500</code></td><td>(stock template color, unused in UI)</td></tr>
+  <tr><td class="swatch" style="background:#00796B" onclick="copyHex('#FF00796B')"></td><td><code>#FF00796B</code></td><td><code>teal_700</code></td><td><b>Status bar color in dark theme</b> (values-night/themes.xml)</td></tr>
+  <tr><td class="swatch" style="background:#FFC107" onclick="copyHex('#FFFFC107')"></td><td><code>#FFFFC107</code></td><td><code>amber_500</code></td><td>(stock template color, unused in UI)</td></tr>
+  <tr><td class="swatch" style="background:#FFA000" onclick="copyHex('#FFFFA000')"></td><td><code>#FFFFA000</code></td><td><code>amber_700</code></td><td>(stock template color, unused in UI)</td></tr>
+  <tr><td class="swatch" style="background:#FFFFFF" onclick="copyHex('#FFFFFFFF')"></td><td><code>#FFFFFFFF</code></td><td><code>white</code></td><td>(stock template)</td></tr>
+  <tr><td class="swatch" style="background:#000000" onclick="copyHex('#FF000000')"></td><td><code>#FF000000</code></td><td><code>black</code></td><td>(stock template)</td></tr>
+  <tr><td class="swatch" style="background:#4CAF50" onclick="copyHex('#FF4CAF50')"></td><td><code>#FF4CAF50</code></td><td><code>green_credit</code></td><td>XML twin of <code>CreditGreen</code></td></tr>
+  <tr><td class="swatch" style="background:#F44336" onclick="copyHex('#FFF44336')"></td><td><code>#FFF44336</code></td><td><code>red_debit</code></td><td>XML twin of <code>DebitRed</code></td></tr>
+  <tr><td class="swatch" style="background:#F5F7FA" onclick="copyHex('#FFF5F7FA')"></td><td><code>#FFF5F7FA</code></td><td><code>surface_light</code></td><td>Light app background base</td></tr>
+  <tr><td class="swatch" style="background:#1C1B1F" onclick="copyHex('#FF1C1B1F')"></td><td><code>#FF1C1B1F</code></td><td><code>on_surface_light</code></td><td>Light-mode text base</td></tr>
+  <tr><td class="swatch" style="background:#B9EFD4" onclick="copyHex('#FFB9EFD4')"></td><td><code>#FFB9EFD4</code></td><td><code>footer_light</code></td><td><b>System navigation bar (light theme)</b></td></tr>
+  <tr><td class="swatch" style="background:#1E5240" onclick="copyHex('#FF1E5240')"></td><td><code>#FF1E5240</code></td><td><code>footer_dark</code></td><td><b>System navigation bar (dark theme)</b></td></tr>
+  <tr><td class="swatch" style="background:#14523B" onclick="copyHex('#FF14523B')"></td><td><code>#FF14523B</code></td><td><code>status_aurora</code></td><td><b>Status bar color (light theme)</b></td></tr>
+</table>
+
+<!-- ==================== DERIVED TINTS ==================== -->
+<h2>6. Derived tints (alpha blends used in code)</h2>
+<table>
+  <tr><th>Swatch (approx on dark surface)</th><th>Blend</th><th>Where</th></tr>
+  <tr><td class="swatch" style="background:#3a3a3e" onclick="copyHex('surfaceVariant @45%')"></td><td><code>surfaceVariant.copy(alpha = 0.45f)</code></td><td>Transaction row card background — <code>Components.kt</code></td></tr>
+  <tr><td class="swatch" style="background:#4d4a42" onclick="copyHex('categoryColor @18%')"></td><td><code>colorFor(category).copy(alpha = 0.18f)</code></td><td>Emoji chip circle on rows — <code>Components.kt</code></td></tr>
+  <tr><td class="swatch" style="background:#4d4a42" onclick="copyHex('categoryColor @15%')"></td><td><code>colorFor(category).copy(alpha = 0.15f)</code></td><td>Detail-screen emoji chip + breakdown-bar track</td></tr>
+  <tr><td class="swatch" style="background:#8a4a45" onclick="copyHex('DebitRed @80%')"></td><td><code>DebitRed.copy(alpha = 0.8f)</code></td><td>"Unknown sender" text marker on rows</td></tr>
+  <tr><td class="swatch" style="background:#8a4a45" onclick="copyHex('DebitRed @15%')"></td><td><code>DebitRed.copy(alpha = 0.15f)</code></td><td>"Debits" filter chip container — <code>TransactionsScreen.kt</code></td></tr>
+  <tr><td class="swatch" style="background:#3f5c40" onclick="copyHex('CreditGreen @15%')"></td><td><code>CreditGreen.copy(alpha = 0.15f)</code></td><td>"Credits" filter chip container — <code>TransactionsScreen.kt</code></td></tr>
+  <tr><td class="swatch" style="background:#5a5a5a" onclick="copyHex('onSurface @30%')"></td><td><code>onSurface.copy(alpha = 0.3f)</code></td><td>Disabled month-arrow icons — <code>TransactionsScreen.kt</code>, <code>DashboardScreen.kt</code></td></tr>
+  <tr><td class="swatch" style="background:#4a5a54" onclick="copyHex('onPrimaryContainer @70%')"></td><td><code>onPrimaryContainer.copy(alpha = 0.7f)</code></td><td>Dashboard summary sub-labels</td></tr>
+  <tr><td class="swatch" style="background:#33333a" onclick="copyHex('alpha 0.45 rows')"></td><td><code>.alpha(0.45f)</code> on the whole card</td><td>Excluded / unknown-sender rows rendered faded</td></tr>
+</table>
+
+<div class="note" style="margin-top:24px">
+<b>How to actually change a color:</b> edit the Kotlin/XML source file shown in each section
+(<code>Theme.kt</code> for theme colors, <code>Components.kt</code> for category colors,
+<code>res/values*/colors.xml</code> for system-bar colors) — this HTML is a reference sheet only.
+</div>
+
+<script>
+function copyHex(hex) {
+  navigator.clipboard.writeText(hex).then(() => {
+    const t = document.createElement('div');
+    t.textContent = 'Copied: ' + hex;
+    t.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:8px;z-index:99;';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1200);
+  });
+}
+</script>
+
+</body>
+</html>

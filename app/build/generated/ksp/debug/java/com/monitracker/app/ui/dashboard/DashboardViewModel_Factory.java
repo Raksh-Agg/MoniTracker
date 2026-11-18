@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.dashboard;
 
+import com.monitracker.app.data.AppPreferences;
 import com.monitracker.app.data.repository.PaymentRepository;
 import dagger.internal.DaggerGenerated;
 import dagger.internal.Factory;
@@ -24,21 +25,27 @@ import javax.inject.Provider;
 public final class DashboardViewModel_Factory implements Factory<DashboardViewModel> {
   private final Provider<PaymentRepository> paymentRepositoryProvider;
 
-  public DashboardViewModel_Factory(Provider<PaymentRepository> paymentRepositoryProvider) {
+  private final Provider<AppPreferences> appPreferencesProvider;
+
+  public DashboardViewModel_Factory(Provider<PaymentRepository> paymentRepositoryProvider,
+      Provider<AppPreferences> appPreferencesProvider) {
     this.paymentRepositoryProvider = paymentRepositoryProvider;
+    this.appPreferencesProvider = appPreferencesProvider;
   }
 
   @Override
   public DashboardViewModel get() {
-    return newInstance(paymentRepositoryProvider.get());
+    return newInstance(paymentRepositoryProvider.get(), appPreferencesProvider.get());
   }
 
   public static DashboardViewModel_Factory create(
-      Provider<PaymentRepository> paymentRepositoryProvider) {
-    return new DashboardViewModel_Factory(paymentRepositoryProvider);
+      Provider<PaymentRepository> paymentRepositoryProvider,
+      Provider<AppPreferences> appPreferencesProvider) {
+    return new DashboardViewModel_Factory(paymentRepositoryProvider, appPreferencesProvider);
   }
 
-  public static DashboardViewModel newInstance(PaymentRepository paymentRepository) {
-    return new DashboardViewModel(paymentRepository);
+  public static DashboardViewModel newInstance(PaymentRepository paymentRepository,
+      AppPreferences appPreferences) {
+    return new DashboardViewModel(paymentRepository, appPreferences);
   }
 }

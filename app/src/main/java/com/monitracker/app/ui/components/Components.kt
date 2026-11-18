@@ -2,6 +2,8 @@ package com.monitracker.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,12 +15,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +43,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 val categoryEmojis = mapOf(
-    "Food & Dining" to "🍔", "Transport & Fuel" to "🚗", "Shopping" to "🛍️", "Entertainment" to "🎬",
+    "Food & Dining" to "🍔", "Transport" to "🚗", "Fuel" to "⛽", "Shopping" to "🛍️", "Entertainment" to "🎬",
     "Groceries" to "🛒", "Bills & Utilities" to "💡", "Health & Pharmacy" to "🏥", "Trips" to "✈️",
     "Sports" to "🏅", "Investments & EMI" to "📈", "Transfers" to "🔄", "Other" to "📦", "Uncategorized" to "❓"
 )
@@ -44,7 +53,8 @@ fun emojiFor(category: String): String = categoryEmojis[category] ?: "📦"
 /** Distinct accent color per category, used for emoji chips and breakdown bars. */
 private val categoryColors = mapOf(
     "Food & Dining" to Color(0xFFFF8A65),
-    "Transport & Fuel" to Color(0xFF4FC3F7),
+    "Transport" to Color(0xFF4FC3F7),
+    "Fuel" to Color(0xFFFF7043),
     "Shopping" to Color(0xFFBA68C8),
     "Entertainment" to Color(0xFFF06292),
     "Groceries" to Color(0xFF81C784),
@@ -111,28 +121,46 @@ fun CategoryBreakdownBar(
     }
 }
 
+/** Soft amber tint used on "reviewed" (highlighted) transaction cards. */
+private val HighlightAmber = Color(0xFFFFC107)
+
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun TransactionRow(
     payment: PaymentEntity,
     modifier: Modifier = Modifier,
+    highlightEnabled: Boolean = false,
+    onToggleHighlight: () -> Unit = {},
     onClick: () -> Unit = {}
 ) {
     val isCredit = payment.type == "CREDIT" || payment.type == "REFUND"
     // Rows show the SMS message time (when the bank sent it), not the scan time.
     val timeMs = payment.smsDate ?: payment.timestamp
+    var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            // Excluded-from-totals rows stay visible but faded, to signal
+            // they no longer count toward the dashboard numbers.
+            .alpha(if (payment.isExcluded) 0.45f else 1f),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            containerColor = if (payment.isHighlighted) {
+                // "Reviewed" rows carry a slightly different, warmer tint.
+                HighlightAmber.copy(alpha = 0.30f)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            }
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = { if (highlightEnabled) menuExpanded = true }
+                )
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -155,9 +183,13 @@ fun TransactionRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = formatRowTime(timeMs),
+                    text = if (payment.senderUnknown)
+                        formatRowTime(timeMs) + "  ·  Unknown sender"
+                    else
+                        formatRowTime(timeMs),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (payment.senderUnknown) DebitRed.copy(alpha = 0.8f)
+                            else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -167,6 +199,25 @@ fun TransactionRow(
                 fontWeight = FontWeight.Bold,
                 color = if (isCredit) CreditGreen else DebitRed
             )
+        }
+        if (highlightEnabled) {
+            DropdownMenu(
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            if (payment.isHighlighted) "Remove highlight"
+                            else "Highlight (mark reviewed)"
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onToggleHighlight()
+                    }
+                )
+            }
         }
     }
 }

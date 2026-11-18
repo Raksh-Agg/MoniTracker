@@ -1,0 +1,6 @@
+GF=== RESULT ===
+GFtransaction = null
+GF--- trace ---
+GFPstage=sender passed=true detail=unknown institution (suffix TNUCRD) reason=null
+GFAstage=noise passed=true detail=no noise rule matched reason=null
+GFcstage=extract passed=false detail=null reason=no amount + type pair found — not a ledger message

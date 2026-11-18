@@ -34,31 +34,56 @@ class TransactionDetailViewModel @Inject constructor(
     val categories: StateFlow<List<CategoryEntity>> = categoryDao.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _uncategorizedCount = MutableStateFlow(0)
-    val uncategorizedCount: StateFlow<Int> = _uncategorizedCount.asStateFlow()
+    /** Past transactions sharing this row's merchant address (merchantKey),
+     *  newest first. Shown in the "apply to past transactions?" preview. */
+    private val _pastTransactions = MutableStateFlow<List<PaymentEntity>>(emptyList())
+    val pastTransactions: StateFlow<List<PaymentEntity>> = _pastTransactions.asStateFlow()
 
     init {
         viewModelScope.launch {
             payment.collect { p ->
-                _uncategorizedCount.value =
-                    if (p == null || p.vendor.isBlank()) 0
-                    else paymentRepository.countUncategorizedByVendor(p.vendor, p.id)
+                _pastTransactions.value =
+                    if (p == null || p.merchantKey.isBlank()) emptyList()
+                    else paymentRepository.getPastByMerchantKey(p.merchantKey, p.id)
             }
         }
     }
 
-    fun save(vendor: String, category: String, notes: String, applyToAll: Boolean) {
+    /** Save edits to THIS transaction only. Field-specific so back-to-back
+     *  edits never clobber each other via a stale entity copy. */
+    fun saveVendor(vendor: String) {
         viewModelScope.launch {
             val current = payment.value ?: return@launch
-            val cleanVendor = vendor.trim().ifEmpty { current.vendor }
-            paymentRepository.update(
-                current.copy(vendor = cleanVendor, category = category, notes = notes.trim())
+            val clean = vendor.trim().ifEmpty { current.vendor }
+            paymentRepository.updateVendor(current.id, clean)
+            autoCategorizeUseCase.learnCategory(clean.lowercase(), current.category)
+        }
+    }
+
+    fun saveCategory(category: String) {
+        viewModelScope.launch {
+            val current = payment.value ?: return@launch
+            paymentRepository.updateCategoryById(current.id, category)
+            autoCategorizeUseCase.learnCategory(current.vendor.lowercase(), category)
+        }
+    }
+
+    fun saveNotes(notes: String) {
+        viewModelScope.launch {
+            val current = payment.value ?: return@launch
+            paymentRepository.updateNotesById(current.id, notes.trim())
+        }
+    }
+
+    /** Apply the edited vendor + category to every past transaction of the
+     *  same merchant address (the preview dialog's "Update all" action). */
+    fun applyToAllPast(vendor: String, category: String) {
+        viewModelScope.launch {
+            val current = payment.value ?: return@launch
+            if (current.merchantKey.isBlank()) return@launch
+            paymentRepository.applyVendorCategoryToMerchantKey(
+                current.merchantKey, vendor.trim(), category, current.id
             )
-            if (applyToAll && cleanVendor.isNotBlank()) {
-                paymentRepository.updateCategoryByVendor(cleanVendor, category)
-            }
-            // Teach the categorizer so future SMS from this vendor auto-categorize
-            autoCategorizeUseCase.learnCategory(cleanVendor.lowercase(), category)
         }
     }
 

@@ -63,6 +63,9 @@ dependencies {
     // AppCompat
     implementation("androidx.appcompat:appcompat:1.6.1")
 
+    // WorkManager (scheduled spend-report notifications)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+
     // Navigation
     implementation(libs.navigation.compose)
 

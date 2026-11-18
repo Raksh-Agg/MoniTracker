@@ -1,5 +1,8 @@
 package com.monitracker.app.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -54,17 +57,37 @@ fun MoniTrackerApp() {
                 containerColor = MaterialTheme.colorScheme.primaryContainer
             ) {
                 bottomDestinations.forEach { destination ->
+                    // A transaction detail page belongs to the Transactions tab:
+                    // keep that tab highlighted and let its button pop back to
+                    // the list instead of restoring the detail screen.
+                    val onDetail = currentDestination?.route?.startsWith("transaction/") == true
                     val selected = currentDestination?.hierarchy
-                        ?.any { it.route == destination.route } == true
+                        ?.any { it.route == destination.route } == true ||
+                        (onDetail && destination.route == "transactions")
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+                            if (selected) {
+                                // Already inside this tab — drop any stacked
+                                // screens (e.g. an open transaction) and show
+                                // the tab's root list.
+                                if (!navController.popBackStack(destination.route, inclusive = false)) {
+                                    navController.navigate(destination.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                            } else {
+                                navController.navigate(destination.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -77,7 +100,13 @@ fun MoniTrackerApp() {
         NavHost(
             navController = navController,
             startDestination = "dashboard",
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(padding),
+            // Snappy transitions: the default crossfade is ~700ms, which makes
+            // opening a transaction feel slow. 150ms reads as instant.
+            enterTransition = { fadeIn(tween(150)) },
+            exitTransition = { fadeOut(tween(150)) },
+            popEnterTransition = { fadeIn(tween(150)) },
+            popExitTransition = { fadeOut(tween(150)) }
         ) {
             composable("dashboard") {
                 DashboardScreen(

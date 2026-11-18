@@ -79,6 +79,7 @@ fun TransactionsScreen(
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val monthLabel by viewModel.monthLabel.collectAsStateWithLifecycle()
     val canGoNext by viewModel.canGoNext.collectAsStateWithLifecycle()
+    val highlightEnabled by viewModel.highlightEnabled.collectAsStateWithLifecycle()
 
     // Jump back to the top whenever the view's filters change - otherwise the
     // list keeps the old scroll offset (e.g. stuck at the last transaction
@@ -201,6 +202,8 @@ fun TransactionsScreen(
                 ) {
                     groupedByDate(
                         transactions = transactions,
+                        highlightEnabled = highlightEnabled,
+                        onToggleHighlight = viewModel::toggleHighlight,
                         onSelect = onOpenTransaction
                     )
                 }
@@ -231,6 +234,8 @@ fun TransactionsScreen(
 
 private fun LazyListScope.groupedByDate(
     transactions: List<PaymentEntity>,
+    highlightEnabled: Boolean,
+    onToggleHighlight: (Long) -> Unit,
     onSelect: (Long) -> Unit
 ) {
     val zone = ZoneId.systemDefault()
@@ -256,6 +261,8 @@ private fun LazyListScope.groupedByDate(
         items(items.size, key = { items[it].id }) { index ->
             TransactionRow(
                 payment = items[index],
+                highlightEnabled = highlightEnabled,
+                onToggleHighlight = { onToggleHighlight(items[index].id) },
                 onClick = { onSelect(items[index].id) }
             )
         }

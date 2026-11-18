@@ -19,17 +19,22 @@ data class ScanStats(
     val skippedShort: Int = 0,
     /** Bodies kept for processing after the short-check above. */
     val considered: Int = 0,
-    /** Already in the DB (deduped). */
+    /** Already in the DB and already Monix-parsed (deduped). */
     val alreadyKnown: Int = 0,
     /** Could not be parsed as a payment (no amount + type pair found). */
     val notParseable: Int = 0,
     /** Threw while processing. */
     val failed: Int = 0,
     /** Newly inserted into the DB. */
-    val inserted: Int = 0
+    val inserted: Int = 0,
+    /** Legacy (old-parser) rows replaced by a fresh Monix parse. */
+    val replaced: Int = 0,
+    /** Legacy rows deleted because Monix no longer parses their body. */
+    val removed: Int = 0
 ) {
     override fun toString(): String =
-        "$rowsQueried SMS checked · $considered considered · $inserted inserted" +
+        "$rowsQueried SMS checked · $considered considered · $inserted new," +
+            " $replaced replaced, $removed removed" +
             " (dup: $alreadyKnown, unparsed: $notParseable, failed: $failed," +
             " skipped: $skippedShort short)"
 }
@@ -40,7 +45,11 @@ class SmsInboxScanner(private val context: Context) {
         private const val TAG = "SmsInboxScanner"
     }
 
-    suspend fun scanAll(): ScanStats = withContext(Dispatchers.IO) {
+    /** @param reevaluate when true, existing rows are re-filtered through the
+     *  current Monix engine: legacy (old-parser) rows are replaced or removed.
+     *  Used by the manual "Rescan SMS inbox" button; launch-time scans leave
+     *  existing rows alone. */
+    suspend fun scanAll(reevaluate: Boolean = false): ScanStats = withContext(Dispatchers.IO) {
         val processor = SmsProcessor(context)
         var rows = 0
         var skippedShortCount = 0
@@ -89,27 +98,42 @@ class SmsInboxScanner(private val context: Context) {
             Log.e(TAG, "Failed to scan SMS inbox", e)
         }
 
-        val diag = if (bodies.isEmpty()) {
-            SmsProcessor.DiagStats(0, 0, 0, 0, emptyList())
+        val stats = if (reevaluate && bodies.isNotEmpty()) {
+            val re = processor.reevaluateBatch(bodies)
+            ScanStats(
+                rowsQueried = rows,
+                skippedShort = skippedShortCount,
+                considered = bodies.size,
+                alreadyKnown = re.keptFresh,
+                notParseable = re.notParseable,
+                failed = re.failed,
+                inserted = re.insertedNew,
+                replaced = re.replacedLegacy,
+                removed = re.removedLegacy
+            )
         } else {
-            processor.diagnoseBatch(bodies)
-        }
+            val diag = if (bodies.isEmpty()) {
+                SmsProcessor.DiagStats(0, 0, 0, 0, emptyList())
+            } else {
+                processor.diagnoseBatch(bodies)
+            }
 
-        // Log a few samples of bodies that matched the keyword filters but
-        // could not be parsed - these are the parser-improvement candidates.
-        diag.unparseableSamples.forEach { sample ->
-            Log.i(TAG, "Unparsed sample: $sample")
-        }
+            // Log a few samples of bodies that matched the keyword filters but
+            // could not be parsed - these are the parser-improvement candidates.
+            diag.unparseableSamples.forEach { sample ->
+                Log.i(TAG, "Unparsed sample: $sample")
+            }
 
-        val stats = ScanStats(
-            rowsQueried = rows,
-            skippedShort = skippedShortCount,
-            considered = bodies.size,
-            alreadyKnown = diag.alreadyKnown,
-            notParseable = diag.notParseable,
-            failed = diag.failed,
-            inserted = diag.inserted
-        )
+            ScanStats(
+                rowsQueried = rows,
+                skippedShort = skippedShortCount,
+                considered = bodies.size,
+                alreadyKnown = diag.alreadyKnown,
+                notParseable = diag.notParseable,
+                failed = diag.failed,
+                inserted = diag.inserted
+            )
+        }
         Log.i(TAG, "Scan complete: $stats")
         stats
     }

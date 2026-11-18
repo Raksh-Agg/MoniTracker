@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
+import com.monitracker.app.data.AppPreferences;
 import com.monitracker.app.data.local.db.CategoryDao;
 import com.monitracker.app.data.local.db.MerchantCategoryDao;
 import com.monitracker.app.data.local.db.MoniTrackerDatabase;
@@ -465,16 +466,16 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
       public T get() {
         switch (id) {
           case 0: // com.monitracker.app.ui.dashboard.DashboardViewModel 
-          return (T) new DashboardViewModel(singletonCImpl.providePaymentRepositoryProvider.get());
+          return (T) new DashboardViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.appPreferencesProvider.get());
 
           case 1: // com.monitracker.app.ui.settings.SettingsViewModel 
-          return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideCategoryRepositoryProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+          return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideCategoryRepositoryProvider.get(), singletonCImpl.appPreferencesProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           case 2: // com.monitracker.app.ui.transactions.TransactionDetailViewModel 
           return (T) new TransactionDetailViewModel(viewModelCImpl.savedStateHandle, singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideAutoCategorizeUseCaseProvider.get());
 
           case 3: // com.monitracker.app.ui.transactions.TransactionsViewModel 
-          return (T) new TransactionsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get());
+          return (T) new TransactionsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get());
 
           default: throw new AssertionError(id);
         }
@@ -562,6 +563,8 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
     private Provider<PaymentRepository> providePaymentRepositoryProvider;
 
+    private Provider<AppPreferences> appPreferencesProvider;
+
     private Provider<CategoryDao> provideCategoryDaoProvider;
 
     private Provider<MerchantCategoryDao> provideMerchantCategoryDaoProvider;
@@ -581,10 +584,11 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
       this.provideDatabaseProvider = DoubleCheck.provider(new SwitchingProvider<MoniTrackerDatabase>(singletonCImpl, 2));
       this.providePaymentDaoProvider = DoubleCheck.provider(new SwitchingProvider<PaymentDao>(singletonCImpl, 1));
       this.providePaymentRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<PaymentRepository>(singletonCImpl, 0));
-      this.provideCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<CategoryDao>(singletonCImpl, 3));
-      this.provideMerchantCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<MerchantCategoryDao>(singletonCImpl, 5));
-      this.provideCategoryRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<CategoryRepository>(singletonCImpl, 4));
-      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 6));
+      this.appPreferencesProvider = DoubleCheck.provider(new SwitchingProvider<AppPreferences>(singletonCImpl, 3));
+      this.provideCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<CategoryDao>(singletonCImpl, 4));
+      this.provideMerchantCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<MerchantCategoryDao>(singletonCImpl, 6));
+      this.provideCategoryRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<CategoryRepository>(singletonCImpl, 5));
+      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 7));
     }
 
     @Override
@@ -629,16 +633,19 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
           case 2: // com.monitracker.app.data.local.db.MoniTrackerDatabase 
           return (T) AppModule_ProvideDatabaseFactory.provideDatabase(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 3: // com.monitracker.app.data.local.db.CategoryDao 
+          case 3: // com.monitracker.app.data.AppPreferences 
+          return (T) new AppPreferences(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+
+          case 4: // com.monitracker.app.data.local.db.CategoryDao 
           return (T) AppModule_ProvideCategoryDaoFactory.provideCategoryDao(singletonCImpl.provideDatabaseProvider.get());
 
-          case 4: // com.monitracker.app.data.repository.CategoryRepository 
+          case 5: // com.monitracker.app.data.repository.CategoryRepository 
           return (T) AppModule_ProvideCategoryRepositoryFactory.provideCategoryRepository(singletonCImpl.provideMerchantCategoryDaoProvider.get());
 
-          case 5: // com.monitracker.app.data.local.db.MerchantCategoryDao 
+          case 6: // com.monitracker.app.data.local.db.MerchantCategoryDao 
           return (T) AppModule_ProvideMerchantCategoryDaoFactory.provideMerchantCategoryDao(singletonCImpl.provideDatabaseProvider.get());
 
-          case 6: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
+          case 7: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
           return (T) AppModule_ProvideAutoCategorizeUseCaseFactory.provideAutoCategorizeUseCase(singletonCImpl.provideMerchantCategoryDaoProvider.get());
 
           default: throw new AssertionError(id);

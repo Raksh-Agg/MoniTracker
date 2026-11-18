@@ -42,6 +42,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val highlightEnabled by viewModel.highlightEnabled.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -208,6 +209,8 @@ fun DashboardScreen(
                 state.recent.forEach { payment ->
                     TransactionRow(
                         payment = payment,
+                        highlightEnabled = highlightEnabled,
+                        onToggleHighlight = { viewModel.toggleHighlight(payment.id) },
                         onClick = { onOpenTransaction(payment.id) }
                     )
                 }

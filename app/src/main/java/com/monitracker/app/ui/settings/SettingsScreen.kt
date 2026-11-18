@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,8 +55,12 @@ fun SettingsScreen(
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val learnedVendors by viewModel.learnedVendors.collectAsStateWithLifecycle()
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
+    val scanningOp by viewModel.scanningOp.collectAsStateWithLifecycle()
+    val highlightEnabled by viewModel.highlightEnabled.collectAsStateWithLifecycle()
     val scanResult by viewModel.scanResult.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+
+    var showConfirmRescan by rememberSaveable { mutableStateOf(false) }
 
     var showAddCategory by rememberSaveable { mutableStateOf(false) }
     var editingCategory by remember { mutableStateOf<CategoryEntity?>(null) }
@@ -94,11 +100,30 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Button(
-                        onClick = viewModel::rescanInbox,
-                        enabled = !scanning
+                    // Resync: dedup-only pass (adds new messages, never re-parses).
+                    OutlinedButton(
+                        onClick = viewModel::resyncInbox,
+                        enabled = !scanning,
+                        modifier = Modifier.weight(1f)
                     ) {
-                        if (scanning) {
+                        if (scanningOp == "resync") {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.size(8.dp))
+                        }
+                        Text("Resync")
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // Rescan: full re-filter through Monix (replaces/removes
+                    // legacy rows) — requires confirmation.
+                    Button(
+                        onClick = { showConfirmRescan = true },
+                        enabled = !scanning,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (scanningOp == "rescan") {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
@@ -107,11 +132,33 @@ fun SettingsScreen(
                             Spacer(modifier = Modifier.size(8.dp))
                             Text("Scanning…")
                         } else {
-                            Icon(Icons.Filled.Refresh, contentDescription = null)
-                            Spacer(modifier = Modifier.size(8.dp))
-                            Text("Rescan SMS inbox")
+                            Text("Rescan")
                         }
                     }
+                }
+                if (showConfirmRescan) {
+                    AlertDialog(
+                        onDismissRequest = { showConfirmRescan = false },
+                        title = { Text("Rescan inbox?") },
+                        text = {
+                            Text(
+                                "Every SMS will be re-parsed with the current engine. " +
+                                    "Old mis-parsed rows are replaced or removed, and " +
+                                    "your manual exclusions/notes are kept. Continue?"
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showConfirmRescan = false
+                                viewModel.rescanInbox()
+                            }) { Text("Rescan") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showConfirmRescan = false }) {
+                                Text("Cancel")
+                            }
+                        }
+                    )
                 }
                 scanResult?.let {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -135,6 +182,36 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        // --- Review highlights ---------------------------------------------
+        item {
+            SectionCard(title = "Review highlights") {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Mark transactions as reviewed",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            "Long-press a transaction to highlight it — everything " +
+                                "since your last highlight is marked as covered. " +
+                                "Highlighted rows get a soft amber tint.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = highlightEnabled,
+                        onCheckedChange = viewModel::setHighlightEnabled
+                    )
+                }
             }
         }
 

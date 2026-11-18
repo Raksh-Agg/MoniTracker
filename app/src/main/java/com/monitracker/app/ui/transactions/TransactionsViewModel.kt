@@ -27,10 +27,14 @@ enum class TypeFilter { ALL, DEBIT, CREDIT }
 @HiltViewModel
 class TransactionsViewModel @Inject constructor(
     private val paymentRepository: PaymentRepository,
-    categoryDao: com.monitracker.app.data.local.db.CategoryDao
+    categoryDao: com.monitracker.app.data.local.db.CategoryDao,
+    appPreferences: com.monitracker.app.data.AppPreferences
 ) : ViewModel() {
 
     private val zone: ZoneId = ZoneId.systemDefault()
+
+    /** "Review highlights" feature flag (live from Settings). */
+    val highlightEnabled: StateFlow<Boolean> = appPreferences.highlightEnabled
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -56,9 +60,8 @@ class TransactionsViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Only the selected month's transactions, further narrowed by search + type filter.
-     *  Transactions excluded by the user (via the detail page) are hidden from totals.
-     *  (The Monix engine flags sender‑unknown transactions; those are stored in notes
-     *   for a future UI toggle.) */
+     *  Excluded and unknown-sender transactions STILL APPEAR here (rendered faded)
+     *  — they are only dropped from totals, which the DAO queries handle. */
     val transactions: StateFlow<List<PaymentEntity>> = combine(
         paymentRepository.getAllPayments(),
         _searchQuery,
@@ -69,22 +72,15 @@ class TransactionsViewModel @Inject constructor(
         val to = month.atEndOfMonth().atTime(23, 59, 59).atZone(zone).toInstant().toEpochMilli()
         payments.filter { payment ->
             val inMonth = payment.timestamp in from..to
-            // Exclude from totals if the user marked it excluded.
-            // (sender-unknown flag is stored in notes for future use; see Monix engine.)
-            val excludedFromTotals = payment.isExcluded
             val matchesType = when (filter) {
                 TypeFilter.ALL -> true
-                TypeFilter.DEBIT -> payment.type == TransactionType.DEBIT.name && !excludedFromTotals
-                TypeFilter.CREDIT -> payment.type == TransactionType.CREDIT.name && !excludedFromTotals
+                TypeFilter.DEBIT -> payment.type == TransactionType.DEBIT.name
+                TypeFilter.CREDIT -> payment.type == TransactionType.CREDIT.name
             }
-            // A transaction visible in the list but not counted in totals:
-            // it still appears if inMonth && matchesType, but we separate the visible
-            // set from the totalled set via two filters below.
-            val visible = inMonth && matchesType && !excludedFromTotals
-            val inMonthOnly = inMonth && !excludedFromTotals // still shown? Actually show all but exclude from totals
-            // Let's keep it simple: show all parsed transactions regardless of senderUnknown,
-            // but compute totals filtering both flags. The UI list uses `visible`.
-            visible && (matchesType || filter == TypeFilter.ALL)
+            val matchesQuery = query.isBlank() ||
+                payment.vendor.contains(query, ignoreCase = true) ||
+                payment.notes.contains(query, ignoreCase = true)
+            inMonth && matchesType && matchesQuery
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -119,5 +115,10 @@ class TransactionsViewModel @Inject constructor(
                 )
             )
         }
+    }
+
+    /** Long-press "Highlight / Remove highlight" action on a row. */
+    fun toggleHighlight(id: Long) {
+        viewModelScope.launch { paymentRepository.toggleHighlight(id) }
     }
 }

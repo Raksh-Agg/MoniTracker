@@ -36,16 +36,16 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(6) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(10) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS `payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vendor` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `smsRaw` TEXT NOT NULL, `smsRawHash` INTEGER NOT NULL, `sender` TEXT NOT NULL, `smsDate` INTEGER, `paymentMethod` TEXT NOT NULL, `notes` TEXT NOT NULL, `isExcluded` INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vendor` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `smsRaw` TEXT NOT NULL, `smsRawHash` INTEGER NOT NULL, `sender` TEXT NOT NULL, `smsDate` INTEGER, `paymentMethod` TEXT NOT NULL, `notes` TEXT NOT NULL, `isExcluded` INTEGER NOT NULL, `institution` TEXT, `accountMask` TEXT NOT NULL, `rawMerchant` TEXT, `merchantName` TEXT, `upiVpa` TEXT, `referenceId` TEXT, `availableBalance` REAL, `isSelfTransfer` INTEGER NOT NULL, `isReversed` INTEGER NOT NULL, `reversesTxnId` TEXT, `senderUnknown` INTEGER NOT NULL, `confidence` REAL NOT NULL, `txnId` TEXT NOT NULL, `merchantKey` TEXT NOT NULL, `isHighlighted` INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_payments_smsRawHash` ON `payments` (`smsRawHash`)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_payments_timestamp` ON `payments` (`timestamp`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `emoji` TEXT NOT NULL, `sortOrder` INTEGER NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `merchant_categories` (`vendor` TEXT NOT NULL, `category` TEXT NOT NULL, `count` INTEGER NOT NULL, PRIMARY KEY(`vendor`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ea4858b56988d4b53b8064531fa285c6')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8822f12faa6b1f13fdfcb83af40f2140')");
       }
 
       @Override
@@ -96,7 +96,7 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
       @NonNull
       public RoomOpenHelper.ValidationResult onValidateSchema(
           @NonNull final SupportSQLiteDatabase db) {
-        final HashMap<String, TableInfo.Column> _columnsPayments = new HashMap<String, TableInfo.Column>(13);
+        final HashMap<String, TableInfo.Column> _columnsPayments = new HashMap<String, TableInfo.Column>(28);
         _columnsPayments.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsPayments.put("vendor", new TableInfo.Column("vendor", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsPayments.put("amount", new TableInfo.Column("amount", "REAL", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
@@ -110,6 +110,21 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
         _columnsPayments.put("paymentMethod", new TableInfo.Column("paymentMethod", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsPayments.put("notes", new TableInfo.Column("notes", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsPayments.put("isExcluded", new TableInfo.Column("isExcluded", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("institution", new TableInfo.Column("institution", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("accountMask", new TableInfo.Column("accountMask", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("rawMerchant", new TableInfo.Column("rawMerchant", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("merchantName", new TableInfo.Column("merchantName", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("upiVpa", new TableInfo.Column("upiVpa", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("referenceId", new TableInfo.Column("referenceId", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("availableBalance", new TableInfo.Column("availableBalance", "REAL", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("isSelfTransfer", new TableInfo.Column("isSelfTransfer", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("isReversed", new TableInfo.Column("isReversed", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("reversesTxnId", new TableInfo.Column("reversesTxnId", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("senderUnknown", new TableInfo.Column("senderUnknown", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("confidence", new TableInfo.Column("confidence", "REAL", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("txnId", new TableInfo.Column("txnId", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("merchantKey", new TableInfo.Column("merchantKey", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsPayments.put("isHighlighted", new TableInfo.Column("isHighlighted", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysPayments = new HashSet<TableInfo.ForeignKey>(0);
         final HashSet<TableInfo.Index> _indicesPayments = new HashSet<TableInfo.Index>(2);
         _indicesPayments.add(new TableInfo.Index("index_payments_smsRawHash", false, Arrays.asList("smsRawHash"), Arrays.asList("ASC")));
@@ -150,7 +165,7 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
         }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "ea4858b56988d4b53b8064531fa285c6", "d867663117a7f6e316b37b2154616b73");
+    }, "8822f12faa6b1f13fdfcb83af40f2140", "78ebafb9ed15d68ab6bfa376ae2772b6");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;

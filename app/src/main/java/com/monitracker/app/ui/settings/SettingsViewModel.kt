@@ -26,8 +26,13 @@ class SettingsViewModel @Inject constructor(
     private val paymentRepository: PaymentRepository,
     private val categoryDao: CategoryDao,
     merchantCategoryRepository: CategoryRepository,
+    private val appPreferences: com.monitracker.app.data.AppPreferences,
     @ApplicationContext private val appContext: Context
 ) : ViewModel() {
+
+    val highlightEnabled: StateFlow<Boolean> = appPreferences.highlightEnabled
+
+    fun setHighlightEnabled(enabled: Boolean) = appPreferences.setHighlightEnabled(enabled)
 
     val transactionCount: StateFlow<Int> = paymentRepository.getAllPayments()
         .map { it.size }
@@ -42,24 +47,55 @@ class SettingsViewModel @Inject constructor(
     private val _scanning = MutableStateFlow(false)
     val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
 
+    /** Which scan op is running ("resync" / "rescan") while [scanning] is true. */
+    private val _scanningOp = MutableStateFlow<String?>(null)
+    val scanningOp: StateFlow<String?> = _scanningOp.asStateFlow()
+
     private val _scanResult = MutableStateFlow<String?>(null)
     val scanResult: StateFlow<String?> = _scanResult.asStateFlow()
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    /** Resync: cheap pass over the inbox — inserts only NEW messages,
+     *  existing rows are deduped, never re-parsed. */
+    fun resyncInbox() {
+        if (_scanning.value) return
+        viewModelScope.launch {
+            _scanning.value = true
+            _scanningOp.value = "resync"
+            _scanResult.value = null
+            try {
+                val stats = SmsInboxScanner(appContext).scanAll(reevaluate = false)
+                _scanResult.value = stats.toString()
+            } catch (e: Exception) {
+                _scanResult.value = "Sync failed: ${e.message}"
+            } finally {
+                _scanning.value = false
+                _scanningOp.value = null
+            }
+        }
+    }
+
+    /** Rescan: full re-filter — every inbox message is re-parsed with the
+     *  current Monix engine and legacy rows are replaced or removed. */
     fun rescanInbox() {
         if (_scanning.value) return
         viewModelScope.launch {
             _scanning.value = true
+            _scanningOp.value = "rescan"
             _scanResult.value = null
             try {
-                val stats = SmsInboxScanner(appContext).scanAll()
+                // Manual rescan: full re-filter — every inbox message is
+                // re-parsed with the current Monix engine and existing
+                // legacy rows are replaced or removed (not just deduped).
+                val stats = SmsInboxScanner(appContext).scanAll(reevaluate = true)
                 _scanResult.value = stats.toString()
             } catch (e: Exception) {
                 _scanResult.value = "Scan failed: ${e.message}"
             } finally {
                 _scanning.value = false
+                _scanningOp.value = null
             }
         }
     }

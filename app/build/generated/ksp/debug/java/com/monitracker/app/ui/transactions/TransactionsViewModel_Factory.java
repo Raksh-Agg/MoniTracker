@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.transactions;
 
+import com.monitracker.app.data.AppPreferences;
 import com.monitracker.app.data.local.db.CategoryDao;
 import com.monitracker.app.data.repository.PaymentRepository;
 import dagger.internal.DaggerGenerated;
@@ -27,25 +28,28 @@ public final class TransactionsViewModel_Factory implements Factory<Transactions
 
   private final Provider<CategoryDao> categoryDaoProvider;
 
+  private final Provider<AppPreferences> appPreferencesProvider;
+
   public TransactionsViewModel_Factory(Provider<PaymentRepository> paymentRepositoryProvider,
-      Provider<CategoryDao> categoryDaoProvider) {
+      Provider<CategoryDao> categoryDaoProvider, Provider<AppPreferences> appPreferencesProvider) {
     this.paymentRepositoryProvider = paymentRepositoryProvider;
     this.categoryDaoProvider = categoryDaoProvider;
+    this.appPreferencesProvider = appPreferencesProvider;
   }
 
   @Override
   public TransactionsViewModel get() {
-    return newInstance(paymentRepositoryProvider.get(), categoryDaoProvider.get());
+    return newInstance(paymentRepositoryProvider.get(), categoryDaoProvider.get(), appPreferencesProvider.get());
   }
 
   public static TransactionsViewModel_Factory create(
       Provider<PaymentRepository> paymentRepositoryProvider,
-      Provider<CategoryDao> categoryDaoProvider) {
-    return new TransactionsViewModel_Factory(paymentRepositoryProvider, categoryDaoProvider);
+      Provider<CategoryDao> categoryDaoProvider, Provider<AppPreferences> appPreferencesProvider) {
+    return new TransactionsViewModel_Factory(paymentRepositoryProvider, categoryDaoProvider, appPreferencesProvider);
   }
 
   public static TransactionsViewModel newInstance(PaymentRepository paymentRepository,
-      CategoryDao categoryDao) {
-    return new TransactionsViewModel(paymentRepository, categoryDao);
+      CategoryDao categoryDao, AppPreferences appPreferences) {
+    return new TransactionsViewModel(paymentRepository, categoryDao, appPreferences);
   }
 }

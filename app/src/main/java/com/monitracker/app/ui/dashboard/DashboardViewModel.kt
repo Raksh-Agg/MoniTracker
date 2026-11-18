@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -31,8 +32,17 @@ data class DashboardUiState(
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    paymentRepository: PaymentRepository
+    private val paymentRepository: PaymentRepository,
+    appPreferences: com.monitracker.app.data.AppPreferences
 ) : ViewModel() {
+
+    /** "Review highlights" feature flag (live from Settings). */
+    val highlightEnabled: StateFlow<Boolean> = appPreferences.highlightEnabled
+
+    /** Long-press "Highlight / Remove highlight" action on a row. */
+    fun toggleHighlight(id: Long) {
+        viewModelScope.launch { paymentRepository.toggleHighlight(id) }
+    }
 
     private val zone: ZoneId = ZoneId.systemDefault()
 

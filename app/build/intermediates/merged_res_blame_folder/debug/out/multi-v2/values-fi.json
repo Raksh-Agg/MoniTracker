@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.monitracker.app-mergeDebugResources-62:/values-fi/values-fi.xml",
+            "outputFile": "com.monitracker.app-mergeDebugResources-65:/values-fi/values-fi.xml",
             "map": [
                 {
                     "source": "/home/rakshit/.gradle/caches/transforms-3/12cdf41dab915bcc10459fdf76157c66/transformed/foundation-release/res/values-fi/values-fi.xml",
