@@ -36,16 +36,17 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(10) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(11) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vendor` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `smsRaw` TEXT NOT NULL, `smsRawHash` INTEGER NOT NULL, `sender` TEXT NOT NULL, `smsDate` INTEGER, `paymentMethod` TEXT NOT NULL, `notes` TEXT NOT NULL, `isExcluded` INTEGER NOT NULL, `institution` TEXT, `accountMask` TEXT NOT NULL, `rawMerchant` TEXT, `merchantName` TEXT, `upiVpa` TEXT, `referenceId` TEXT, `availableBalance` REAL, `isSelfTransfer` INTEGER NOT NULL, `isReversed` INTEGER NOT NULL, `reversesTxnId` TEXT, `senderUnknown` INTEGER NOT NULL, `confidence` REAL NOT NULL, `txnId` TEXT NOT NULL, `merchantKey` TEXT NOT NULL, `isHighlighted` INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_payments_smsRawHash` ON `payments` (`smsRawHash`)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_payments_timestamp` ON `payments` (`timestamp`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `emoji` TEXT NOT NULL, `sortOrder` INTEGER NOT NULL)");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_name` ON `categories` (`name`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `merchant_categories` (`vendor` TEXT NOT NULL, `category` TEXT NOT NULL, `count` INTEGER NOT NULL, PRIMARY KEY(`vendor`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8822f12faa6b1f13fdfcb83af40f2140')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9b7cc381505f9bd158e589f78f136248')");
       }
 
       @Override
@@ -142,7 +143,8 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
         _columnsCategories.put("emoji", new TableInfo.Column("emoji", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsCategories.put("sortOrder", new TableInfo.Column("sortOrder", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysCategories = new HashSet<TableInfo.ForeignKey>(0);
-        final HashSet<TableInfo.Index> _indicesCategories = new HashSet<TableInfo.Index>(0);
+        final HashSet<TableInfo.Index> _indicesCategories = new HashSet<TableInfo.Index>(1);
+        _indicesCategories.add(new TableInfo.Index("index_categories_name", true, Arrays.asList("name"), Arrays.asList("ASC")));
         final TableInfo _infoCategories = new TableInfo("categories", _columnsCategories, _foreignKeysCategories, _indicesCategories);
         final TableInfo _existingCategories = TableInfo.read(db, "categories");
         if (!_infoCategories.equals(_existingCategories)) {
@@ -165,7 +167,7 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
         }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "8822f12faa6b1f13fdfcb83af40f2140", "78ebafb9ed15d68ab6bfa376ae2772b6");
+    }, "9b7cc381505f9bd158e589f78f136248", "ee0ec772a98e9706cc33a70e88e1d562");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;

@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [PaymentEntity::class, CategoryEntity::class, MerchantCategoryEntity::class],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 abstract class MoniTrackerDatabase : RoomDatabase() {
@@ -146,6 +146,34 @@ abstract class MoniTrackerDatabase : RoomDatabase() {
             }
         }
 
+        /** v11 repairs duplicate categories: earlier schemas had no unique
+         *  index on categories.name, so the INSERT OR IGNORE seeding in the
+         *  v7 and v9 migrations inserted the defaults again each time
+         *  (OR IGNORE only deduplicates on a constraint). Dedupes keeping the
+         *  oldest row per name, adds the unique index, and restores the
+         *  canonical emoji/sort order for the 14 defaults. */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // One row per name — keep the oldest.
+                db.execSQL(
+                    "DELETE FROM categories WHERE id NOT IN " +
+                        "(SELECT MIN(id) FROM categories GROUP BY name)"
+                )
+                // The point of the fix: future seeds can no longer duplicate.
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_categories_name ON categories(name)")
+                defaultCategories.forEachIndexed { index, (name, emoji) ->
+                    db.execSQL(
+                        "UPDATE categories SET emoji = ?, sortOrder = ? WHERE name = ?",
+                        arrayOf(emoji, index, name)
+                    )
+                    db.execSQL(
+                        "INSERT OR IGNORE INTO categories (name, emoji, sortOrder) VALUES (?, ?, ?)",
+                        arrayOf(name, emoji, index)
+                    )
+                }
+            }
+        }
+
         /** The 14 canonical categories used across the app. */
         private val defaultCategories = listOf(
             "Food & Dining" to "🍔", "Groceries" to "🛒", "Transport" to "🚗", "Fuel" to "⛽",
@@ -162,7 +190,7 @@ abstract class MoniTrackerDatabase : RoomDatabase() {
                     "monitracker_db"
                 )
                 .fallbackToDestructiveMigration()
-                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                 .addCallback(SeedCallback())
                 .build()
                 INSTANCE = instance

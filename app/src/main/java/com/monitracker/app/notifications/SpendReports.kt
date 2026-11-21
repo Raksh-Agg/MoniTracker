@@ -16,6 +16,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.monitracker.app.R
 import com.monitracker.app.data.local.db.MoniTrackerDatabase
+import com.monitracker.app.data.local.db.PaymentDao
 import com.monitracker.app.ui.components.formatAmount
 import java.time.DayOfWeek
 import java.time.Duration
@@ -128,11 +129,11 @@ object SpendReports {
             val today = LocalDate.now(zone)
             val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
             val to = today.atTime(23, 59, 59).atZone(zone).toInstant().toEpochMilli()
-            val debit = dao.getTotalDebit(from, to) ?: 0.0
-            val count = dao.getTransactionCount(from, to)
+            val todayDebit = dao.getTotalDebit(from, to) ?: 0.0
             notifyReport(
-                "Today's spending",
-                "You spent ${formatAmount(debit)} across $count transaction(s) today."
+                // Header = the headline number: today's spend.
+                formatAmount(todayDebit),
+                "Spent today. This month so far: ${formatAmount(monthDebit(zone, dao))}."
             )
             return Result.success()
         }
@@ -147,14 +148,23 @@ object SpendReports {
             val to = ZonedDateTime.now(zone).toInstant().toEpochMilli()
             val from = LocalDate.now(zone).minusDays(7)
                 .atStartOfDay(zone).toInstant().toEpochMilli()
-            val debit = dao.getTotalDebit(from, to) ?: 0.0
-            val count = dao.getTransactionCount(from, to)
+            val weekDebit = dao.getTotalDebit(from, to) ?: 0.0
             notifyReport(
-                "This week's spending",
-                "You spent ${formatAmount(debit)} across $count transaction(s) " +
-                    "in the last 7 days."
+                // Header = the headline number: this week's spend.
+                formatAmount(weekDebit),
+                "Spent this week (last 7 days). This month so far: " +
+                    "${formatAmount(monthDebit(zone, dao))}."
             )
             return Result.success()
         }
+    }
+
+    /** Total debits since the 1st of the current month (excluded and
+     *  unknown-sender rows skipped, same as the dashboard). */
+    private suspend fun monthDebit(zone: ZoneId, dao: PaymentDao): Double {
+        val from = LocalDate.now(zone).withDayOfMonth(1)
+            .atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = ZonedDateTime.now(zone).toInstant().toEpochMilli()
+        return dao.getTotalDebit(from, to) ?: 0.0
     }
 }

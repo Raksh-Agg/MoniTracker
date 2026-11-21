@@ -45,15 +45,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monitracker.app.data.local.db.CategoryEntity
-import com.monitracker.app.ui.components.emojiFor
-
+import com.monitracker.app.ui.components.formatAmount
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val transactionCount by viewModel.transactionCount.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
-    val learnedVendors by viewModel.learnedVendors.collectAsStateWithLifecycle()
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val scanningOp by viewModel.scanningOp.collectAsStateWithLifecycle()
     val highlightEnabled by viewModel.highlightEnabled.collectAsStateWithLifecycle()
@@ -259,52 +257,6 @@ fun SettingsScreen(
             }
         }
 
-        // --- Learned vendors ----------------------------------------------
-        item {
-            SectionCard(title = "Auto-Learned Vendors") {
-                if (learnedVendors.isEmpty()) {
-                    Text(
-                        text = "No learned vendors yet. Edit a transaction to teach the app.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    learnedVendors.take(20).forEach { learned ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = emojiFor(learned.category),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Spacer(modifier = Modifier.size(12.dp))
-                            Text(
-                                text = learned.vendor.replaceFirstChar { it.uppercase() },
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1
-                            )
-                            Text(
-                                text = learned.category,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    if (learnedVendors.size > 20) {
-                        Text(
-                            text = "+${learnedVendors.size - 20} more",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
         // --- Danger zone ---------------------------------------------------
         item {
             SectionCard(title = "Data") {
@@ -350,7 +302,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
             title = { Text("Clear all transactions?") },
-            text = { Text("All stored transactions will be permanently deleted. Learned vendor categories are kept.") },
+            text = { Text("All stored transactions will be permanently deleted.") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.clearAllTransactions()

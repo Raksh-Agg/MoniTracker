@@ -1,59 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.monitracker.app.monix.MonixParserTest" tests="53" skipped="0" failures="0" errors="0" timestamp="2026-11-18T02:43:30" hostname="BTM" time="0.053">
+<testsuite name="com.monitracker.app.monix.MonixParserTest" tests="53" skipped="0" failures="0" errors="0" timestamp="2026-11-18T02:50:34" hostname="BTM" time="0.047">
   <properties/>
-  <testcase name="parses cashback credited to a wallet" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
-  <testcase name="parses a P2P UPI transfer to a person as Transfers" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="keeps dual alerts that share an RRN but use different wording" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="parses cashback credited to a wallet" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="parses a P2P UPI transfer to a person as Transfers" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
+  <testcase name="keeps dual alerts that share an RRN but use different wording" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
   <testcase name="honours user override rules matching on VPA" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="keeps an identical body sent a minute later (same message different time)" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
-  <testcase name="parses an Axis credit card entertainment spend" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="parses a GPay PhonePe-style UPI P2M debit with VPA" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="keeps an identical body sent a minute later (same message different time)" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="parses an Axis credit card entertainment spend" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
+  <testcase name="parses a GPay PhonePe-style UPI P2M debit with VPA" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="keeps the same amount on the same account when outside the 2-minute window" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
-  <testcase name="drops declined transactions" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="parses an ATM cash withdrawal" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
-  <testcase name="rejects shortcodes and alpha senders without a DLT prefix" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="sender trust gate - still parses unknown senders but flags them" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
+  <testcase name="drops declined transactions" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
+  <testcase name="parses an ATM cash withdrawal" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="rejects shortcodes and alpha senders without a DLT prefix" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
+  <testcase name="sender trust gate - still parses unknown senders but flags them" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
   <testcase name="strips the PAYU gateway prefix" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="categorizes known brands from the dictionary" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
-  <testcase name="parses an HDFC debit card swipe" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="parses an HDFC debit card swipe" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
   <testcase name="parses a Paytm Wallet debit" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="rejects 10-digit mobile-number senders" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
-  <testcase name="parses an ICICI credit card swipe" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="parses an incoming UPI credit from a person" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="parses an ICICI credit card swipe" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
+  <testcase name="parses an incoming UPI credit from a person" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="keeps same-amount debits on different accounts even minutes apart" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="parses an IRCTC booking via the info merchant pattern" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="normalizes seconds-based timestamps to milliseconds" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="parses a Kotak debit card grocery swipe" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
+  <testcase name="parses a Kotak debit card grocery swipe" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="returns a confidence score reflecting field coverage" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
-  <testcase name="flags both legs of a self-transfer within 10 minutes" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
+  <testcase name="flags both legs of a self-transfer within 10 minutes" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="categorizes IRCTC as Trips" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="marks registered bank card wallet senders as known" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="honours user override rules above the dictionary" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="categorizes Dream11 as Sports" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="drops collect requests and money requests" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
-  <testcase name="strips the RAZORPAY gateway prefix" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="categorizes Dream11 as Sports" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
+  <testcase name="drops collect requests and money requests" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="strips the RAZORPAY gateway prefix" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="produces deterministic ids for identical payloads" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="keeps refund confirmations that mention a failed original transaction" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="strips the BILLDESK gateway prefix (utility bill)" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="strips the BILLDESK gateway prefix (utility bill)" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="drops OTP messages" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="parses an SBI debit with Indian-comma amount" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="pairs a wallet reversal with the original spend and flags both" classname="com.monitracker.app.monix.MonixParserTest" time="0.003"/>
-  <testcase name="sender trust gate - marks registered bank card wallet senders as trusted" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="pairs a wallet reversal with the original spend and flags both" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="sender trust gate - marks registered bank card wallet senders as trusted" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="parses an AMEX card via Card ending format" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="drops promotional loan offers" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="drops promotional loan offers" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="drops mandate-created notifications" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="treats uncategorized card spend without merchant as Uncategorized" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="drops an exact re-send identical message body at the identical timestamp" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="keeps bank refund confirmations asserting the money landed" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
-  <testcase name="pairs self-transfer legs by shared RRN even far apart in time" classname="com.monitracker.app.monix.MonixParserTest" time="0.002"/>
-  <testcase name="parses a NEFT salary credit with non-12-digit bank reference" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="pairs self-transfer legs by shared RRN even far apart in time" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="parses a NEFT salary credit with non-12-digit bank reference" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="parses a Paytm UPI transaction (made a UPI transaction)" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="accepts unknown-but-valid 6-char suffixes with institution null (extensible registry)" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
   <testcase name="drops upcoming EMI reminders" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="drops credit card statement and total amount due alerts" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <testcase name="accepts a valid DLT header and resolves the institution" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
-  <testcase name="drops refund promises (money not moved yet) even from trusted senders" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
-  <testcase name="accepts lowercase sender ids after normalization" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="drops refund promises (money not moved yet) even from trusted senders" classname="com.monitracker.app.monix.MonixParserTest" time="0.001"/>
+  <testcase name="accepts lowercase sender ids after normalization" classname="com.monitracker.app.monix.MonixParserTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

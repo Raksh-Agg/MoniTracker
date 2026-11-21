@@ -11,7 +11,6 @@ import com.monitracker.app.data.local.db.CategoryDao;
 import com.monitracker.app.data.local.db.MerchantCategoryDao;
 import com.monitracker.app.data.local.db.MoniTrackerDatabase;
 import com.monitracker.app.data.local.db.PaymentDao;
-import com.monitracker.app.data.repository.CategoryRepository;
 import com.monitracker.app.data.repository.PaymentRepository;
 import com.monitracker.app.domain.usecase.AutoCategorizeUseCase;
 import com.monitracker.app.ui.dashboard.DashboardViewModel;
@@ -469,7 +468,7 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
           return (T) new DashboardViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.appPreferencesProvider.get());
 
           case 1: // com.monitracker.app.ui.settings.SettingsViewModel 
-          return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideCategoryRepositoryProvider.get(), singletonCImpl.appPreferencesProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+          return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           case 2: // com.monitracker.app.ui.transactions.TransactionDetailViewModel 
           return (T) new TransactionDetailViewModel(viewModelCImpl.savedStateHandle, singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideAutoCategorizeUseCaseProvider.get());
@@ -569,8 +568,6 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
     private Provider<MerchantCategoryDao> provideMerchantCategoryDaoProvider;
 
-    private Provider<CategoryRepository> provideCategoryRepositoryProvider;
-
     private Provider<AutoCategorizeUseCase> provideAutoCategorizeUseCaseProvider;
 
     private SingletonCImpl(ApplicationContextModule applicationContextModuleParam) {
@@ -587,8 +584,7 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
       this.appPreferencesProvider = DoubleCheck.provider(new SwitchingProvider<AppPreferences>(singletonCImpl, 3));
       this.provideCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<CategoryDao>(singletonCImpl, 4));
       this.provideMerchantCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<MerchantCategoryDao>(singletonCImpl, 6));
-      this.provideCategoryRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<CategoryRepository>(singletonCImpl, 5));
-      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 7));
+      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 5));
     }
 
     @Override
@@ -639,14 +635,11 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
           case 4: // com.monitracker.app.data.local.db.CategoryDao 
           return (T) AppModule_ProvideCategoryDaoFactory.provideCategoryDao(singletonCImpl.provideDatabaseProvider.get());
 
-          case 5: // com.monitracker.app.data.repository.CategoryRepository 
-          return (T) AppModule_ProvideCategoryRepositoryFactory.provideCategoryRepository(singletonCImpl.provideMerchantCategoryDaoProvider.get());
+          case 5: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
+          return (T) AppModule_ProvideAutoCategorizeUseCaseFactory.provideAutoCategorizeUseCase(singletonCImpl.provideMerchantCategoryDaoProvider.get());
 
           case 6: // com.monitracker.app.data.local.db.MerchantCategoryDao 
           return (T) AppModule_ProvideMerchantCategoryDaoFactory.provideMerchantCategoryDao(singletonCImpl.provideDatabaseProvider.get());
-
-          case 7: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
-          return (T) AppModule_ProvideAutoCategorizeUseCaseFactory.provideAutoCategorizeUseCase(singletonCImpl.provideMerchantCategoryDaoProvider.get());
 
           default: throw new AssertionError(id);
         }

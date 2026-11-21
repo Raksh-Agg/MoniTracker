@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.monitracker.app.data.local.db.CategoryDao
 import com.monitracker.app.data.local.db.CategoryEntity
-import com.monitracker.app.data.repository.CategoryRepository
 import com.monitracker.app.data.repository.PaymentRepository
 import com.monitracker.app.data.sms.SmsInboxScanner
 import com.monitracker.app.data.sms.SmsProcessor
@@ -25,7 +24,6 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val paymentRepository: PaymentRepository,
     private val categoryDao: CategoryDao,
-    merchantCategoryRepository: CategoryRepository,
     private val appPreferences: com.monitracker.app.data.AppPreferences,
     @ApplicationContext private val appContext: Context
 ) : ViewModel() {
@@ -39,9 +37,6 @@ class SettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val categories: StateFlow<List<CategoryEntity>> = categoryDao.getAll()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    val learnedVendors = merchantCategoryRepository.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _scanning = MutableStateFlow(false)
