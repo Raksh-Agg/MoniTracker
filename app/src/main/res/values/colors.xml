@@ -1,19 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Obsidian & Champagne palette (mirrors ui/theme/Theme.kt) -->
+    <!-- Only the values referenced by values/themes.xml. The full Obsidian &
+         Champagne palette lives in ui/theme/Theme.kt. -->
     <color name="obsidian">#FF141414</color>
     <color name="charcoal">#FF222222</color>
-    <color name="warm_graphite">#FF35332E</color>
     <color name="champagne">#FFC6A96C</color>
-    <color name="pale_champagne">#FFE6D5AB</color>
-    <color name="warm_ivory">#FFF0EEE9</color>
-    <color name="muted_stone">#FFA9A49A</color>
-    <color name="bronze_outline">#FF48443B</color>
-
-    <!-- Reserved financial signal colors -->
-    <color name="green_credit">#FF4CAF50</color>
-    <color name="red_debit">#FFF44336</color>
-
-    <color name="white">#FFFFFFFF</color>
-    <color name="black">#FF000000</color>
 </resources>

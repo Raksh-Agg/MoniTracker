@@ -3,7 +3,6 @@ package com.monitracker.app.ui.transactions;
 import androidx.lifecycle.SavedStateHandle;
 import com.monitracker.app.data.local.db.CategoryDao;
 import com.monitracker.app.data.repository.PaymentRepository;
-import com.monitracker.app.domain.usecase.AutoCategorizeUseCase;
 import dagger.internal.DaggerGenerated;
 import dagger.internal.Factory;
 import dagger.internal.QualifierMetadata;
@@ -31,34 +30,28 @@ public final class TransactionDetailViewModel_Factory implements Factory<Transac
 
   private final Provider<CategoryDao> categoryDaoProvider;
 
-  private final Provider<AutoCategorizeUseCase> autoCategorizeUseCaseProvider;
-
   public TransactionDetailViewModel_Factory(Provider<SavedStateHandle> savedStateHandleProvider,
       Provider<PaymentRepository> paymentRepositoryProvider,
-      Provider<CategoryDao> categoryDaoProvider,
-      Provider<AutoCategorizeUseCase> autoCategorizeUseCaseProvider) {
+      Provider<CategoryDao> categoryDaoProvider) {
     this.savedStateHandleProvider = savedStateHandleProvider;
     this.paymentRepositoryProvider = paymentRepositoryProvider;
     this.categoryDaoProvider = categoryDaoProvider;
-    this.autoCategorizeUseCaseProvider = autoCategorizeUseCaseProvider;
   }
 
   @Override
   public TransactionDetailViewModel get() {
-    return newInstance(savedStateHandleProvider.get(), paymentRepositoryProvider.get(), categoryDaoProvider.get(), autoCategorizeUseCaseProvider.get());
+    return newInstance(savedStateHandleProvider.get(), paymentRepositoryProvider.get(), categoryDaoProvider.get());
   }
 
   public static TransactionDetailViewModel_Factory create(
       Provider<SavedStateHandle> savedStateHandleProvider,
       Provider<PaymentRepository> paymentRepositoryProvider,
-      Provider<CategoryDao> categoryDaoProvider,
-      Provider<AutoCategorizeUseCase> autoCategorizeUseCaseProvider) {
-    return new TransactionDetailViewModel_Factory(savedStateHandleProvider, paymentRepositoryProvider, categoryDaoProvider, autoCategorizeUseCaseProvider);
+      Provider<CategoryDao> categoryDaoProvider) {
+    return new TransactionDetailViewModel_Factory(savedStateHandleProvider, paymentRepositoryProvider, categoryDaoProvider);
   }
 
   public static TransactionDetailViewModel newInstance(SavedStateHandle savedStateHandle,
-      PaymentRepository paymentRepository, CategoryDao categoryDao,
-      AutoCategorizeUseCase autoCategorizeUseCase) {
-    return new TransactionDetailViewModel(savedStateHandle, paymentRepository, categoryDao, autoCategorizeUseCase);
+      PaymentRepository paymentRepository, CategoryDao categoryDao) {
+    return new TransactionDetailViewModel(savedStateHandle, paymentRepository, categoryDao);
   }
 }

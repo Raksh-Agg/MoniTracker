@@ -9,11 +9,9 @@ import androidx.lifecycle.ViewModel;
 import com.monitracker.app.data.AppPreferences;
 import com.monitracker.app.data.backup.BackupManager;
 import com.monitracker.app.data.local.db.CategoryDao;
-import com.monitracker.app.data.local.db.MerchantCategoryDao;
 import com.monitracker.app.data.local.db.MoniTrackerDatabase;
 import com.monitracker.app.data.local.db.PaymentDao;
 import com.monitracker.app.data.repository.PaymentRepository;
-import com.monitracker.app.domain.usecase.AutoCategorizeUseCase;
 import com.monitracker.app.ui.category.CategoryTransactionsViewModel;
 import com.monitracker.app.ui.category.CategoryTransactionsViewModel_HiltModules_KeyModule_ProvideFactory;
 import com.monitracker.app.ui.dashboard.DashboardViewModel;
@@ -480,7 +478,7 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
           return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get(), singletonCImpl.backupManagerProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           case 3: // com.monitracker.app.ui.transactions.TransactionDetailViewModel 
-          return (T) new TransactionDetailViewModel(viewModelCImpl.savedStateHandle, singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideAutoCategorizeUseCaseProvider.get());
+          return (T) new TransactionDetailViewModel(viewModelCImpl.savedStateHandle, singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get());
 
           case 4: // com.monitracker.app.ui.transactions.TransactionsViewModel 
           return (T) new TransactionsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get());
@@ -577,10 +575,6 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
     private Provider<BackupManager> backupManagerProvider;
 
-    private Provider<MerchantCategoryDao> provideMerchantCategoryDaoProvider;
-
-    private Provider<AutoCategorizeUseCase> provideAutoCategorizeUseCaseProvider;
-
     private SingletonCImpl(ApplicationContextModule applicationContextModuleParam) {
       this.applicationContextModule = applicationContextModuleParam;
       initialize(applicationContextModuleParam);
@@ -595,8 +589,6 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
       this.appPreferencesProvider = DoubleCheck.provider(new SwitchingProvider<AppPreferences>(singletonCImpl, 3));
       this.provideCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<CategoryDao>(singletonCImpl, 4));
       this.backupManagerProvider = DoubleCheck.provider(new SwitchingProvider<BackupManager>(singletonCImpl, 5));
-      this.provideMerchantCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<MerchantCategoryDao>(singletonCImpl, 7));
-      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 6));
     }
 
     @Override
@@ -649,12 +641,6 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
           case 5: // com.monitracker.app.data.backup.BackupManager 
           return (T) new BackupManager(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.provideDatabaseProvider.get(), singletonCImpl.appPreferencesProvider.get());
-
-          case 6: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
-          return (T) AppModule_ProvideAutoCategorizeUseCaseFactory.provideAutoCategorizeUseCase(singletonCImpl.provideMerchantCategoryDaoProvider.get());
-
-          case 7: // com.monitracker.app.data.local.db.MerchantCategoryDao 
-          return (T) AppModule_ProvideMerchantCategoryDaoFactory.provideMerchantCategoryDao(singletonCImpl.provideDatabaseProvider.get());
 
           default: throw new AssertionError(id);
         }

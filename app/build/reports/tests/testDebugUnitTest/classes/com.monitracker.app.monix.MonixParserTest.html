@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.035s</div>
+<div class="counter">0.052s</div>
 <p>duration</p>
 </div>
 </td>
@@ -76,12 +76,12 @@
 </thead>
 <tr>
 <td class="success">accepts a valid DLT header and resolves the institution</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">accepts lowercase sender ids after normalization</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td class="success">categorizes known brands from the dictionary</td>
-<td class="success">0.002s</td>
+<td class="success">0.006s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -111,7 +111,7 @@
 </tr>
 <tr>
 <td class="success">drops an exact re-send identical message body at the identical timestamp</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -141,7 +141,7 @@
 </tr>
 <tr>
 <td class="success">drops refund promises (money not moved yet) even from trusted senders</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -151,12 +151,12 @@
 </tr>
 <tr>
 <td class="success">flags both legs of a self-transfer within 10 minutes</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">honours user override rules above the dictionary</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -171,17 +171,17 @@
 </tr>
 <tr>
 <td class="success">keeps bank refund confirmations asserting the money landed</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">keeps dual alerts that share an RRN but use different wording</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">keeps refund confirmations that mention a failed original transaction</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -196,7 +196,7 @@
 </tr>
 <tr>
 <td class="success">marks registered bank card wallet senders as known</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -206,7 +206,7 @@
 </tr>
 <tr>
 <td class="success">pairs a wallet reversal with the original spend and flags both</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -221,7 +221,7 @@
 </tr>
 <tr>
 <td class="success">parses a Kotak debit card grocery swipe</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -231,17 +231,17 @@
 </tr>
 <tr>
 <td class="success">parses a P2P UPI transfer to a person as Transfers</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">parses a Paytm UPI transaction (made a UPI transaction)</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">parses a Paytm Wallet debit</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -251,7 +251,7 @@
 </tr>
 <tr>
 <td class="success">parses an ATM cash withdrawal</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -261,7 +261,7 @@
 </tr>
 <tr>
 <td class="success">parses an HDFC debit card swipe</td>
-<td class="success">0.001s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -286,7 +286,7 @@
 </tr>
 <tr>
 <td class="success">parses cashback credited to a wallet</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -301,17 +301,17 @@
 </tr>
 <tr>
 <td class="success">rejects shortcodes and alpha senders without a DLT prefix</td>
-<td class="success">0s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">returns a confidence score reflecting field coverage</td>
 <td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">sender trust gate - marks registered bank card wallet senders as trusted</td>
+<td class="success">returns a confidence score reflecting field coverage</td>
 <td class="success">0s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">sender trust gate - marks registered bank card wallet senders as trusted</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -321,22 +321,22 @@
 </tr>
 <tr>
 <td class="success">strips the BILLDESK gateway prefix (utility bill)</td>
-<td class="success">0s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">strips the PAYU gateway prefix</td>
 <td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">strips the RAZORPAY gateway prefix</td>
+<td class="success">strips the PAYU gateway prefix</td>
 <td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">strips the RAZORPAY gateway prefix</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">treats uncategorized card spend without merchant as Uncategorized</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -349,7 +349,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.5</a> at 22-Nov-2026, 10:54:00 pm</p>
+<a href="http://www.gradle.org">Gradle 8.5</a> at 23-Nov-2026, 12:57:58 am</p>
 </div>
 </div>
 </body>

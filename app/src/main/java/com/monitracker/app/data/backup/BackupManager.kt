@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.room.withTransaction
 import com.monitracker.app.data.AppPreferences
 import com.monitracker.app.data.local.db.CategoryEntity
-import com.monitracker.app.data.local.db.MerchantCategoryEntity
 import com.monitracker.app.data.local.db.MoniTrackerDatabase
 import com.monitracker.app.data.local.db.PaymentEntity
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -19,7 +18,7 @@ import javax.inject.Singleton
 /**
  * Full JSON export/import of the app's user data: every transaction (all
  * columns, including notes, excluded/highlight flags and merchant keys), the
- * category list and the learned merchant mappings, plus app settings.
+ * category list, plus app settings.
  *
  * Android wipes app-private storage on uninstall; this file (written wherever
  * the user picks via the system file picker) is what survives a reinstall.
@@ -37,11 +36,9 @@ class BackupManager @Inject constructor(
     suspend fun exportTo(uri: Uri): BackupStats = withContext(Dispatchers.IO) {
         val payments = database.paymentDao().getAllOnce()
         val categories = database.categoryDao().getAllOnce()
-        val merchants = database.merchantCategoryDao().getAllOnce()
 
         val root = JSONObject().apply {
             put("format", FORMAT)
-            put("version", 1)
             put("exportedAt", System.currentTimeMillis())
             put("highlightEnabled", appPreferences.highlightEnabled.value)
             put("categories", JSONArray().apply {
@@ -50,15 +47,6 @@ class BackupManager @Inject constructor(
                         put("name", c.name)
                         put("emoji", c.emoji)
                         put("sortOrder", c.sortOrder)
-                    })
-                }
-            })
-            put("merchantCategories", JSONArray().apply {
-                merchants.forEach { m ->
-                    put(JSONObject().apply {
-                        put("vendor", m.vendor)
-                        put("category", m.category)
-                        put("count", m.count)
                     })
                 }
             })
@@ -102,29 +90,14 @@ class BackupManager @Inject constructor(
                 )
             }
         }
-        val merchants = buildList {
-            val arr = root.optJSONArray("merchantCategories") ?: JSONArray()
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                add(
-                    MerchantCategoryEntity(
-                        vendor = o.optString("vendor"),
-                        category = o.optString("category", "Uncategorized"),
-                        count = o.optInt("count", 1)
-                    )
-                )
-            }
-        }
         val highlightEnabled = root.optBoolean("highlightEnabled", false)
 
         database.withTransaction {
             val paymentDao = database.paymentDao()
             val categoryDao = database.categoryDao()
-            val merchantDao = database.merchantCategoryDao()
 
             paymentDao.deleteAllPayments()
             categoryDao.deleteAll()
-            merchantDao.deleteAll()
 
             categories.filter { it.name.isNotBlank() }.forEach { categoryDao.insert(it) }
             // Backups from older versions may miss categories added since;
@@ -134,7 +107,6 @@ class BackupManager @Inject constructor(
                     CategoryEntity(name = name, emoji = emoji, sortOrder = index)
                 )
             }
-            merchants.filter { it.vendor.isNotBlank() }.forEach { merchantDao.upsert(it) }
             // id = 0: Room assigns fresh ids, so restoring never collides.
             payments.forEach { paymentDao.insert(it) }
         }

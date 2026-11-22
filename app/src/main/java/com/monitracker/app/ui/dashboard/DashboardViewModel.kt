@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.data.repository.PaymentRepository
 import com.monitracker.app.domain.model.CategorySummary
+import com.monitracker.app.domain.model.monthLabel
+import com.monitracker.app.domain.model.monthRange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,8 +17,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 data class DashboardUiState(
@@ -53,10 +53,9 @@ class DashboardViewModel @Inject constructor(
         paymentRepository.getAllPayments(),
         _selectedMonth
     ) { payments, month ->
-        val from = month.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = month.atEndOfMonth().atTime(23, 59, 59).atZone(zone).toInstant().toEpochMilli()
+        val range = monthRange(month, zone)
 
-        val inMonth = payments.filter { it.timestamp in from..to && !it.isExcluded }
+        val inMonth = payments.filter { it.timestamp in range && !it.isExcluded }
         val debits = inMonth.filter { it.type == "DEBIT" }
         val totalDebit = debits.sumOf { it.amount }
         val totalCredit = inMonth.filter { it.type == "CREDIT" }.sumOf { it.amount }
@@ -74,7 +73,7 @@ class DashboardViewModel @Inject constructor(
             .sortedByDescending { it.total }
 
         DashboardUiState(
-            monthLabel = month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)),
+            monthLabel = monthLabel(month),
             canGoNext = month.isBefore(YearMonth.now()),
             totalDebit = totalDebit,
             totalCredit = totalCredit,
@@ -87,7 +86,7 @@ class DashboardViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = DashboardUiState(
-            monthLabel = YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)),
+            monthLabel = monthLabel(YearMonth.now()),
             canGoNext = false
         )
     )

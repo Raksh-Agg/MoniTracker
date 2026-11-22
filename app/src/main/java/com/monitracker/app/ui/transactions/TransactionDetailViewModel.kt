@@ -7,7 +7,6 @@ import com.monitracker.app.data.local.db.CategoryDao
 import com.monitracker.app.data.local.db.CategoryEntity
 import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.data.repository.PaymentRepository
-import com.monitracker.app.domain.usecase.AutoCategorizeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,8 +20,7 @@ import javax.inject.Inject
 class TransactionDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val paymentRepository: PaymentRepository,
-    categoryDao: CategoryDao,
-    private val autoCategorizeUseCase: AutoCategorizeUseCase
+    categoryDao: CategoryDao
 ) : ViewModel() {
 
     private val paymentId: Long = savedStateHandle.get<Long>("id") ?: -1L
@@ -56,7 +54,6 @@ class TransactionDetailViewModel @Inject constructor(
             val current = payment.value ?: return@launch
             val clean = vendor.trim().ifEmpty { current.vendor }
             paymentRepository.updateVendor(current.id, clean)
-            autoCategorizeUseCase.learnCategory(clean.lowercase(), current.category)
         }
     }
 
@@ -64,7 +61,6 @@ class TransactionDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val current = payment.value ?: return@launch
             paymentRepository.updateCategoryById(current.id, category)
-            autoCategorizeUseCase.learnCategory(current.vendor.lowercase(), category)
         }
     }
 

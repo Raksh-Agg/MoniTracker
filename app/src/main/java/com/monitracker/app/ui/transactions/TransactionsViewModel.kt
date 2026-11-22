@@ -5,7 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.data.repository.PaymentRepository
 import com.monitracker.app.domain.model.TransactionType
-import com.monitracker.app.domain.usecase.AutoCategorizeUseCase
+import com.monitracker.app.domain.model.monthLabel
+import com.monitracker.app.domain.model.monthRange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,12 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 enum class TypeFilter { ALL, DEBIT, CREDIT }
@@ -52,7 +50,7 @@ class TransactionsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val monthLabel: StateFlow<String> = _selectedMonth
-        .map { it.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)) }
+        .map { monthLabel(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val categories: StateFlow<List<com.monitracker.app.data.local.db.CategoryEntity>> =
@@ -68,10 +66,9 @@ class TransactionsViewModel @Inject constructor(
         _typeFilter,
         _selectedMonth
     ) { payments, query, filter, month ->
-        val from = month.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = month.atEndOfMonth().atTime(23, 59, 59).atZone(zone).toInstant().toEpochMilli()
+        val range = monthRange(month, zone)
         payments.filter { payment ->
-            val inMonth = payment.timestamp in from..to
+            val inMonth = payment.timestamp in range
             val matchesType = when (filter) {
                 TypeFilter.ALL -> true
                 TypeFilter.DEBIT -> payment.type == TransactionType.DEBIT.name

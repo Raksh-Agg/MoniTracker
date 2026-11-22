@@ -17,12 +17,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        vectorDrawables { useSupportLibrary = true }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -55,13 +55,8 @@ dependencies {
     // Compose
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
-    debugImplementation(libs.compose.ui.tooling)
-
-    // AppCompat
-    implementation("androidx.appcompat:appcompat:1.6.1")
 
     // WorkManager (scheduled spend-report notifications)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
@@ -78,9 +73,6 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
-
-    // Security
-    implementation(libs.security.crypto)
 
     // Testing
     testImplementation("junit:junit:4.13.2")

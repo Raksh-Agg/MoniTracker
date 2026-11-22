@@ -15,7 +15,6 @@ import androidx.sqlite.db.SupportSQLiteStatement;
 import java.lang.Boolean;
 import java.lang.Class;
 import java.lang.Exception;
-import java.lang.Integer;
 import java.lang.Long;
 import java.lang.Object;
 import java.lang.Override;
@@ -44,8 +43,6 @@ public final class CategoryDao_Impl implements CategoryDao {
   private final SharedSQLiteStatement __preparedStmtOfUpdate;
 
   private final SharedSQLiteStatement __preparedStmtOfDeleteById;
-
-  private final SharedSQLiteStatement __preparedStmtOfDeleteByName;
 
   public CategoryDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
@@ -102,14 +99,6 @@ public final class CategoryDao_Impl implements CategoryDao {
       @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM categories WHERE id = ?";
-        return _query;
-      }
-    };
-    this.__preparedStmtOfDeleteByName = new SharedSQLiteStatement(__db) {
-      @Override
-      @NonNull
-      public String createQuery() {
-        final String _query = "DELETE FROM categories WHERE name = ?";
         return _query;
       }
     };
@@ -232,31 +221,6 @@ public final class CategoryDao_Impl implements CategoryDao {
   }
 
   @Override
-  public Object deleteByName(final String name, final Continuation<? super Unit> $completion) {
-    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
-      @Override
-      @NonNull
-      public Unit call() throws Exception {
-        final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteByName.acquire();
-        int _argIndex = 1;
-        _stmt.bindString(_argIndex, name);
-        try {
-          __db.beginTransaction();
-          try {
-            _stmt.executeUpdateDelete();
-            __db.setTransactionSuccessful();
-            return Unit.INSTANCE;
-          } finally {
-            __db.endTransaction();
-          }
-        } finally {
-          __preparedStmtOfDeleteByName.release(_stmt);
-        }
-      }
-    }, $completion);
-  }
-
-  @Override
   public Flow<List<CategoryEntity>> getAll() {
     final String _sql = "SELECT * FROM categories ORDER BY sortOrder ASC, name ASC";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
@@ -366,34 +330,6 @@ public final class CategoryDao_Impl implements CategoryDao {
             _result = new CategoryEntity(_tmpId,_tmpName,_tmpEmoji,_tmpSortOrder);
           } else {
             _result = null;
-          }
-          return _result;
-        } finally {
-          _cursor.close();
-          _statement.release();
-        }
-      }
-    }, $completion);
-  }
-
-  @Override
-  public Object count(final Continuation<? super Integer> $completion) {
-    final String _sql = "SELECT COUNT(*) FROM categories";
-    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
-    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
-    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Integer>() {
-      @Override
-      @NonNull
-      public Integer call() throws Exception {
-        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
-        try {
-          final Integer _result;
-          if (_cursor.moveToFirst()) {
-            final int _tmp;
-            _tmp = _cursor.getInt(0);
-            _result = _tmp;
-          } else {
-            _result = 0;
           }
           return _result;
         } finally {

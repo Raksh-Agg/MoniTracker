@@ -29,14 +29,12 @@ import javax.annotation.processing.Generated;
 public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
   private volatile PaymentDao _paymentDao;
 
-  private volatile MerchantCategoryDao _merchantCategoryDao;
-
   private volatile CategoryDao _categoryDao;
 
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(12) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(13) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vendor` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `smsRaw` TEXT NOT NULL, `smsRawHash` INTEGER NOT NULL, `sender` TEXT NOT NULL, `smsDate` INTEGER, `paymentMethod` TEXT NOT NULL, `notes` TEXT NOT NULL, `isExcluded` INTEGER NOT NULL, `institution` TEXT, `accountMask` TEXT NOT NULL, `rawMerchant` TEXT, `merchantName` TEXT, `upiVpa` TEXT, `referenceId` TEXT, `availableBalance` REAL, `isSelfTransfer` INTEGER NOT NULL, `isReversed` INTEGER NOT NULL, `reversesTxnId` TEXT, `senderUnknown` INTEGER NOT NULL, `confidence` REAL NOT NULL, `txnId` TEXT NOT NULL, `merchantKey` TEXT NOT NULL, `isHighlighted` INTEGER NOT NULL)");
@@ -44,16 +42,14 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_payments_timestamp` ON `payments` (`timestamp`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `emoji` TEXT NOT NULL, `sortOrder` INTEGER NOT NULL)");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_name` ON `categories` (`name`)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS `merchant_categories` (`vendor` TEXT NOT NULL, `category` TEXT NOT NULL, `count` INTEGER NOT NULL, PRIMARY KEY(`vendor`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9b7cc381505f9bd158e589f78f136248')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c6af323572acf27e6552f123447d106d')");
       }
 
       @Override
       public void dropAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("DROP TABLE IF EXISTS `payments`");
         db.execSQL("DROP TABLE IF EXISTS `categories`");
-        db.execSQL("DROP TABLE IF EXISTS `merchant_categories`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -152,22 +148,9 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
                   + " Expected:\n" + _infoCategories + "\n"
                   + " Found:\n" + _existingCategories);
         }
-        final HashMap<String, TableInfo.Column> _columnsMerchantCategories = new HashMap<String, TableInfo.Column>(3);
-        _columnsMerchantCategories.put("vendor", new TableInfo.Column("vendor", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
-        _columnsMerchantCategories.put("category", new TableInfo.Column("category", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
-        _columnsMerchantCategories.put("count", new TableInfo.Column("count", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
-        final HashSet<TableInfo.ForeignKey> _foreignKeysMerchantCategories = new HashSet<TableInfo.ForeignKey>(0);
-        final HashSet<TableInfo.Index> _indicesMerchantCategories = new HashSet<TableInfo.Index>(0);
-        final TableInfo _infoMerchantCategories = new TableInfo("merchant_categories", _columnsMerchantCategories, _foreignKeysMerchantCategories, _indicesMerchantCategories);
-        final TableInfo _existingMerchantCategories = TableInfo.read(db, "merchant_categories");
-        if (!_infoMerchantCategories.equals(_existingMerchantCategories)) {
-          return new RoomOpenHelper.ValidationResult(false, "merchant_categories(com.monitracker.app.data.local.db.MerchantCategoryEntity).\n"
-                  + " Expected:\n" + _infoMerchantCategories + "\n"
-                  + " Found:\n" + _existingMerchantCategories);
-        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "9b7cc381505f9bd158e589f78f136248", "ee0ec772a98e9706cc33a70e88e1d562");
+    }, "c6af323572acf27e6552f123447d106d", "0fbeb54d9ff3ad1cd74c0e78d8615a32");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -178,7 +161,7 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "payments","categories","merchant_categories");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "payments","categories");
   }
 
   @Override
@@ -189,7 +172,6 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
       super.beginTransaction();
       _db.execSQL("DELETE FROM `payments`");
       _db.execSQL("DELETE FROM `categories`");
-      _db.execSQL("DELETE FROM `merchant_categories`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();
@@ -205,7 +187,6 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
   protected Map<Class<?>, List<Class<?>>> getRequiredTypeConverters() {
     final HashMap<Class<?>, List<Class<?>>> _typeConvertersMap = new HashMap<Class<?>, List<Class<?>>>();
     _typeConvertersMap.put(PaymentDao.class, PaymentDao_Impl.getRequiredConverters());
-    _typeConvertersMap.put(MerchantCategoryDao.class, MerchantCategoryDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(CategoryDao.class, CategoryDao_Impl.getRequiredConverters());
     return _typeConvertersMap;
   }
@@ -235,20 +216,6 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
           _paymentDao = new PaymentDao_Impl(this);
         }
         return _paymentDao;
-      }
-    }
-  }
-
-  @Override
-  public MerchantCategoryDao merchantCategoryDao() {
-    if (_merchantCategoryDao != null) {
-      return _merchantCategoryDao;
-    } else {
-      synchronized(this) {
-        if(_merchantCategoryDao == null) {
-          _merchantCategoryDao = new MerchantCategoryDao_Impl(this);
-        }
-        return _merchantCategoryDao;
       }
     }
   }

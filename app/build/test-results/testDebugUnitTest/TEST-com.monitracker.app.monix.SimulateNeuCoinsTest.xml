@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.monitracker.app.monix.SimulateNeuCoinsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-22T17:24:00" hostname="BTM" time="0.008">
+<testsuite name="com.monitracker.app.monix.SimulateNeuCoinsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-22T19:27:58" hostname="BTM" time="0.009">
   <properties/>
-  <testcase name="simulate" classname="com.monitracker.app.monix.SimulateNeuCoinsTest" time="0.008"/>
+  <testcase name="simulate" classname="com.monitracker.app.monix.SimulateNeuCoinsTest" time="0.009"/>
   <system-out><![CDATA[=== RESULT ===
 transaction = null
 --- trace ---

@@ -32,12 +32,6 @@ interface CategoryDao {
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("DELETE FROM categories WHERE name = :name")
-    suspend fun deleteByName(name: String)
-
-    @Query("SELECT COUNT(*) FROM categories")
-    suspend fun count(): Int
-
     @Query("SELECT EXISTS(SELECT 1 FROM payments WHERE category = :name LIMIT 1)")
     suspend fun isCategoryInUse(name: String): Boolean
 }

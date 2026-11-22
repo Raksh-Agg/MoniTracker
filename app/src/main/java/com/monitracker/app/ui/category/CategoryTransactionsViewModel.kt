@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.monitracker.app.data.AppPreferences
 import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.data.repository.PaymentRepository
+import com.monitracker.app.domain.model.monthLabel
+import com.monitracker.app.domain.model.monthRange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +16,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 data class CategoryTransactionsUiState(
@@ -48,15 +48,12 @@ class CategoryTransactionsViewModel @Inject constructor(
     /** "Review highlights" feature flag (live from Settings). */
     val highlightEnabled: StateFlow<Boolean> = appPreferences.highlightEnabled
 
-    private val from = month.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
-    private val to = month.atEndOfMonth().atTime(23, 59, 59)
-        .atZone(zone).toInstant().toEpochMilli()
+    private val range = monthRange(month, zone)
 
-    private val monthLabel =
-        month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+    private val monthLabel = monthLabel(month)
 
     val uiState: StateFlow<CategoryTransactionsUiState> =
-        paymentRepository.getPaymentsByCategory(category, from, to)
+        paymentRepository.getPaymentsByCategory(category, range.first, range.last)
             .map { payments ->
                 val spending = payments.filter { it.type == "DEBIT" && !it.isExcluded }
                 CategoryTransactionsUiState(

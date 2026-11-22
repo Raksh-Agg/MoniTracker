@@ -1,5 +1,9 @@
 package com.monitracker.app.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,13 +42,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monitracker.app.data.local.db.CategoryEntity
+import com.monitracker.app.notifications.SpendReports
 import com.monitracker.app.ui.components.MoniPrimaryButton
 import com.monitracker.app.ui.components.MoniSecondaryButton
 import com.monitracker.app.ui.components.MoniTextButton
@@ -65,6 +73,14 @@ fun SettingsScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
 
     var showConfirmRescan by rememberSaveable { mutableStateOf(false) }
+
+    // Exact alarms ("Alarms & reminders") may be off on Android 12+; refresh
+    // when returning from system settings so the warning disappears.
+    val context = LocalContext.current
+    var exactAlarms by remember { mutableStateOf(SpendReports.canScheduleExact(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        exactAlarms = SpendReports.canScheduleExact(context)
+    }
 
     var showAddCategory by rememberSaveable { mutableStateOf(false) }
     var editingCategory by remember { mutableStateOf<CategoryEntity?>(null) }
@@ -283,6 +299,31 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (!exactAlarms) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Exact alarms are off, so reports can arrive late. " +
+                            "Allow \"Alarms & reminders\" for MoniTracker.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MoniSecondaryButton(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                                            .setData(Uri.parse("package:${context.packageName}"))
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Allow exact timing")
+                    }
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 MoniSecondaryButton(
                     onClick = viewModel::sendTestReport,

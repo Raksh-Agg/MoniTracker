@@ -1,0 +1,4 @@
+#Thu Nov 26 14:50:52 IST 2026
+base.0=/home/rakshit/Gen/Coding/MoniTracker/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

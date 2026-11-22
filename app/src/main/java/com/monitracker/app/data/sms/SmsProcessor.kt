@@ -7,15 +7,11 @@ import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.monix.*
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
-import org.json.JSONObject
 
 class SmsProcessor(private val context: Context) {
 
     private val db = MoniTrackerDatabase.getInstance(context)
     private val paymentDao = db.paymentDao()
-    private val categoryUseCase = com.monitracker.app.domain.usecase.AutoCategorizeUseCase(
-        db.merchantCategoryDao()
-    )
 
     /** An SMS pulled from the inbox: body, sender and the provider's delivery
      *  timestamp, used when the body itself contains no parsable date.
@@ -149,27 +145,12 @@ class SmsProcessor(private val context: Context) {
                 }
 
                 paymentDao.insert(applyMajority(toEntity(txn, body, address, smsDate)))
-
-                // Teach the categorizer so future SMS from this vendor auto-categorize
-                categoryUseCase.learnCategory(
-                    (txn.merchantName ?: txn.rawMerchant ?: txn.senderId).lowercase(),
-                    appCategoryOf(txn)
-                )
-
                 true
             } catch (e: Exception) {
                 Log.e("SmsProcessor", "Failed to process SMS with Monix pipeline", e)
                 false
             }
         }
-    }
-
-    suspend fun processBatch(bodies: List<ScannedSms>): Int {
-        var count = 0
-        for (sms in bodies) {
-            if (process(sms.body, sms.address, sms.date)) count++
-        }
-        return count
     }
 
     /**
@@ -186,6 +167,7 @@ class SmsProcessor(private val context: Context) {
     )
 
     suspend fun diagnoseBatch(bodies: List<ScannedSms>): DiagStats {
+        var alreadyKnown = 0
         var unparseable = 0
         var failed = 0
         var inserted = 0
@@ -194,6 +176,13 @@ class SmsProcessor(private val context: Context) {
         for (sms in bodies) {
             val body = sms.body
             try {
+                // Resync only inserts new messages: check the body hash before
+                // spending time in the parser.
+                if (paymentDao.existsBySmsRawHash(body.hashCode())) {
+                    alreadyKnown++
+                    continue
+                }
+
                 val result = MonixParser.parseSMSWithTrace(
                     RawSMS(sms.address ?: "", body, sms.date ?: 0L),
                     LedgerContext()
@@ -206,14 +195,9 @@ class SmsProcessor(private val context: Context) {
                     continue
                 }
 
-                val txn = result.transaction
-
-                // Dedup
-                if (paymentDao.existsBySmsRawHash(body.hashCode())) {
-                    continue
-                }
-
-                paymentDao.insert(toEntity(txn, body, sms.address, sms.date))
+                paymentDao.insert(
+                    toEntity(result.transaction, body, sms.address, sms.date)
+                )
                 inserted++
             } catch (e: Exception) {
                 failed++
@@ -223,9 +207,10 @@ class SmsProcessor(private val context: Context) {
 
         Log.i(
             "SmsProcessor",
-            "Diagnose done: $inserted inserted, $unparseable unparseable, $failed failed"
+            "Diagnose done: $inserted inserted, $alreadyKnown already known, " +
+                "$unparseable unparseable, $failed failed"
         )
-        return DiagStats(0, unparseable, failed, inserted, unparseableSamples)
+        return DiagStats(alreadyKnown, unparseable, failed, inserted, unparseableSamples)
     }
 
     /** Result of a full re-evaluation sweep over the inbox. */
@@ -292,10 +277,6 @@ class SmsProcessor(private val context: Context) {
                     when {
                         existing.isEmpty() -> {
                             paymentDao.insert(applyMajority(toEntity(txn, sms.body, sms.address, sms.date)))
-                            categoryUseCase.learnCategory(
-                                (txn.merchantName ?: txn.rawMerchant ?: txn.senderId).lowercase(),
-                                appCategoryOf(txn)
-                            )
                             insertedNew++
                         }
                         legacyRows.isNotEmpty() -> {
@@ -349,38 +330,4 @@ class SmsProcessor(private val context: Context) {
                 keptFresh, notParseable, failed
             )
         }
-
-    /**
-     * One-time repair for rows written by older builds, whose extra Monix
-     * fields were crammed into `notes` as a JSON-ish blob. Moves VPA /
-     * reference id / payment mode into their real columns and clears `notes`
-     * so the user's own notes start clean. Safe to call on every launch —
-     * it no-ops once no candidate rows remain.
-     */
-    suspend fun backfillFromNotes(): Int = withContext(Dispatchers.IO) {
-        val rows = paymentDao.getNotesJsonCandidates()
-        var updated = 0
-        for (row in rows) {
-            try {
-                // The legacy blob was written without enclosing braces.
-                val json = JSONObject("{${row.notes}}")
-                fun clean(key: String): String? =
-                    json.optString(key).takeIf { it.isNotBlank() && it != "null" }
-                paymentDao.update(
-                    row.copy(
-                        upiVpa = clean("upi_vpa"),
-                        referenceId = clean("reference_id"),
-                        paymentMethod = clean("payment_mode") ?: row.paymentMethod,
-                        notes = ""
-                    )
-                )
-                updated++
-            } catch (e: Exception) {
-                // Malformed blob — leave the row untouched.
-                Log.w("SmsProcessor", "Notes backfill skipped for row ${row.id}", e)
-            }
-        }
-        if (updated > 0) Log.i("SmsProcessor", "Backfilled $updated rows from notes JSON")
-        updated
-    }
 }

@@ -7,8 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
+import com.monitracker.app.ui.components.ReceiptLong
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -62,17 +62,22 @@ fun MoniTrackerApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
+    /** Standard bottom-tab jump: swap to [route], keeping each tab's state. */
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     // Opened from a notification: jump straight to the requested tab
     // (e.g. tapping the spend report opens Transactions).
     LaunchedEffect(openTab) {
         if (openTab != null) {
-            navController.navigate(openTab) {
-                popUpTo(navController.graph.findStartDestination().id) {
-                    saveState = true
-                }
-                launchSingleTop = true
-                restoreState = true
-            }
+            navigateToTab(openTab)
             onTabOpened()
         }
     }
@@ -113,22 +118,10 @@ fun MoniTrackerApp(
                                 // screens (e.g. an open transaction) and show
                                 // the tab's root list.
                                 if (!navController.popBackStack(destination.route, inclusive = false)) {
-                                    navController.navigate(destination.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                                    navigateToTab(destination.route)
                                 }
                             } else {
-                                navController.navigate(destination.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                navigateToTab(destination.route)
                             }
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
@@ -158,15 +151,7 @@ fun MoniTrackerApp(
         ) {
             composable("dashboard") {
                 DashboardScreen(
-                    onNavigateToTransactions = {
-                        navController.navigate("transactions") {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onNavigateToTransactions = { navigateToTab("transactions") },
                     onOpenTransaction = { id -> navController.navigate("transaction/$id") },
                     onOpenCategory = { category, month ->
                         navController.navigate("category/${Uri.encode(category)}/$month")

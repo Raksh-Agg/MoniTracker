@@ -17,7 +17,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.monitracker.app.data.local.db.MoniTrackerDatabase
 import com.monitracker.app.data.sms.SmsInboxScanner
-import com.monitracker.app.data.sms.SmsProcessor
 import com.monitracker.app.notifications.SpendReports
 import com.monitracker.app.ui.navigation.MoniTrackerApp
 import com.monitracker.app.ui.theme.MoniTrackerTheme
@@ -40,6 +39,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private var scanTriggered = false
+    private var permissionRequested = false
     private var notificationAsked = false
 
     /** Set when the app is opened by tapping a spend-report notification. */
@@ -75,9 +75,6 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
-        // Daily (11 PM) + weekly (Sun 10 PM) spending reports. KEEP keeps the
-        // schedule across relaunches; WorkManager persists across reboots.
-        SpendReports.schedule(this)
     }
 
     /** Notification taps arrive here when the activity is already running. */
@@ -92,14 +89,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Daily (11 PM) + weekly (Sun 10 PM) reports run on exact alarms.
+        // Re-arming on every resume is cheap and picks up "Alarms &
+        // reminders" access granted from system settings.
+        SpendReports.schedule(this)
         if (!scanTriggered) {
-            scanTriggered = true
             if (hasReadSms()) {
+                scanTriggered = true
                 scanPastMessages()
-            }
-            // Ask for both SMS permissions: READ_SMS for the inbox scan and
-            // RECEIVE_SMS for live SMS_RECEIVED broadcasts (auto-capture).
-            if (!hasReadSms() || !hasReceiveSms()) {
+            } else if (!permissionRequested) {
+                // Ask for both SMS permissions once: READ_SMS for the inbox
+                // scan and RECEIVE_SMS for live SMS_RECEIVED broadcasts
+                // (auto-capture). If denied, the user can grant them later in
+                // system settings; the next onResume then starts the scan.
+                permissionRequested = true
                 smsPermissionLauncher.launch(SMS_PERMISSIONS)
                 return
             }
@@ -123,10 +126,6 @@ class MainActivity : ComponentActivity() {
         this, Manifest.permission.READ_SMS
     ) == PackageManager.PERMISSION_GRANTED
 
-    private fun hasReceiveSms(): Boolean = ContextCompat.checkSelfPermission(
-        this, Manifest.permission.RECEIVE_SMS
-    ) == PackageManager.PERMISSION_GRANTED
-
     private fun scanPastMessages() {
         lifecycleScope.launch {
             try {
@@ -136,14 +135,6 @@ class MainActivity : ComponentActivity() {
                     val stats = SmsInboxScanner(applicationContext).scanAll()
                     Log.i("MainActivity", "Scan result: $stats")
                     Toast.makeText(this@MainActivity, "Scanned $stats", Toast.LENGTH_LONG).show()
-                } else {
-                    // Not a rescan — just maintenance: remove duplicate rows
-                    // left behind by older builds (single fast SQL, no SMS
-                    // provider access), then move legacy notes-JSON metadata
-                    // into its real columns (no-ops once done).
-                    dao.dedupeBySmsRawHash()
-                    dao.excludeUnknownSenders()
-                    SmsProcessor(applicationContext).backfillFromNotes()
                 }
             } catch (e: Exception) {
                 Log.e("MainActivity", "Inbox scan failed", e)

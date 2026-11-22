@@ -33,7 +33,6 @@ import com.monitracker.app.ui.theme.ChampagneGlow
 import com.monitracker.app.ui.theme.DimGrey
 import com.monitracker.app.ui.theme.GraphiteHigh
 import com.monitracker.app.ui.theme.GraphiteLow
-import com.monitracker.app.ui.theme.MutedStone
 import com.monitracker.app.ui.theme.ObsidianDeep
 import com.monitracker.app.ui.theme.OnChampagne
 import com.monitracker.app.ui.theme.PaleChampagne
@@ -222,18 +221,3 @@ fun MoniFab(
         content = content
     )
 }
-
-/** Muted helper for inline text actions that should not draw attention. */
-@Composable
-fun MoniQuietTextButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    content: @Composable RowScope.() -> Unit
-) = MoniTextButton(
-    onClick = onClick,
-    modifier = modifier,
-    enabled = enabled,
-    contentColor = MutedStone,
-    content = content
-)

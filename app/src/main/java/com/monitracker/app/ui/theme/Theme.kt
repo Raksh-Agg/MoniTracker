@@ -4,7 +4,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -105,44 +104,8 @@ private val DarkColors = darkColorScheme(
     surfaceContainerHighest = WarmGraphite
 )
 
-// The app ships dark-first, but a warm champagne daylight scheme is defined so
-// the theme stays coherent if light mode is ever surfaced.
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF7A5F2B),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFF2E4C6),
-    onPrimaryContainer = Color(0xFF2A2214),
-    inversePrimary = Champagne,
-    secondary = Color(0xFF6B5C3E),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFEFE2C8),
-    onSecondaryContainer = Color(0xFF2A2214),
-    tertiary = Color(0xFF4E6258),
-    onTertiary = Color.White,
-    background = Color(0xFFF7F2E9),
-    onBackground = Color(0xFF1D1A15),
-    surface = Color(0xFFFCF8F0),
-    onSurface = Color(0xFF1D1A15),
-    surfaceVariant = Color(0xFFE9E1D2),
-    onSurfaceVariant = Color(0xFF5C564B),
-    surfaceTint = Color(0xFF7A5F2B),
-    inverseSurface = Color(0xFF1D1A15),
-    inverseOnSurface = Color(0xFFF7F2E9),
-    error = DebitRed,
-    onError = Color.White,
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    outline = Color(0xFF8A806F),
-    outlineVariant = Color(0xFFD6CDBD),
-    scrim = Color.Black,
-    surfaceBright = Color(0xFFFCF8F0),
-    surfaceDim = Color(0xFFE8E0D2),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFBF6EC),
-    surfaceContainer = Color(0xFFF4EEE3),
-    surfaceContainerHigh = Color(0xFFEEE7DA),
-    surfaceContainerHighest = Color(0xFFE8E0D2)
-)
+// The app ships dark-first; the warm champagne daylight scheme was removed
+// with the rest of the unused light theme.
 
 private val MoniShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
@@ -154,13 +117,10 @@ private val MoniShapes = Shapes(
 
 @Composable
 fun MoniTrackerTheme(
-    // Obsidian & Champagne is the product's identity, so the app is dark-first
-    // rather than following the system's light mode.
-    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = DarkColors,
         shapes = MoniShapes,
         content = content
     )
