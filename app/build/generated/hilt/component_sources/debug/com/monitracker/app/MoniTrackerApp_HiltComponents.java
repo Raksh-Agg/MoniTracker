@@ -1,5 +1,6 @@
 package com.monitracker.app;
 
+import com.monitracker.app.ui.category.CategoryTransactionsViewModel_HiltModules;
 import com.monitracker.app.ui.dashboard.DashboardViewModel_HiltModules;
 import com.monitracker.app.ui.settings.SettingsViewModel_HiltModules;
 import com.monitracker.app.ui.transactions.TransactionDetailViewModel_HiltModules;
@@ -155,6 +156,7 @@ public final class MoniTrackerApp_HiltComponents {
 
   @Subcomponent(
       modules = {
+          CategoryTransactionsViewModel_HiltModules.KeyModule.class,
           DashboardViewModel_HiltModules.KeyModule.class,
           HiltWrapper_ActivityRetainedComponentManager_LifecycleModule.class,
           HiltWrapper_SavedStateHandleModule.class,
@@ -198,6 +200,7 @@ public final class MoniTrackerApp_HiltComponents {
 
   @Subcomponent(
       modules = {
+          CategoryTransactionsViewModel_HiltModules.BindsModule.class,
           DashboardViewModel_HiltModules.BindsModule.class,
           HiltWrapper_HiltViewModelFactory_ViewModelModule.class,
           SettingsViewModel_HiltModules.BindsModule.class,

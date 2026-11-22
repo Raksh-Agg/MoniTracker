@@ -34,15 +34,18 @@ import com.monitracker.app.ui.components.TransactionRow
 import com.monitracker.app.ui.components.formatAmount
 import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
+import java.time.YearMonth
 
 @Composable
 fun DashboardScreen(
     onNavigateToTransactions: () -> Unit,
     onOpenTransaction: (Long) -> Unit,
+    onOpenCategory: (category: String, month: YearMonth) -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val highlightEnabled by viewModel.highlightEnabled.collectAsStateWithLifecycle()
+    val selectedMonth by viewModel.selectedMonth.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -175,7 +178,8 @@ fun DashboardScreen(
                         CategoryBreakdownBar(
                             category = item.category,
                             total = item.total,
-                            percentage = item.percentage
+                            percentage = item.percentage,
+                            onClick = { onOpenCategory(item.category, selectedMonth) }
                         )
                     }
                 }

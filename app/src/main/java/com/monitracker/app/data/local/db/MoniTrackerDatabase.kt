@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [PaymentEntity::class, CategoryEntity::class, MerchantCategoryEntity::class],
-    version = 11,
+    version = 12,
     exportSchema = false
 )
 abstract class MoniTrackerDatabase : RoomDatabase() {
@@ -151,7 +151,7 @@ abstract class MoniTrackerDatabase : RoomDatabase() {
          *  v7 and v9 migrations inserted the defaults again each time
          *  (OR IGNORE only deduplicates on a constraint). Dedupes keeping the
          *  oldest row per name, adds the unique index, and restores the
-         *  canonical emoji/sort order for the 14 defaults. */
+         *  canonical emoji/sort order for the default categories. */
         private val MIGRATION_10_11 = object : Migration(10, 11) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // One row per name — keep the oldest.
@@ -174,11 +174,60 @@ abstract class MoniTrackerDatabase : RoomDatabase() {
             }
         }
 
-        /** The 14 canonical categories used across the app. */
-        private val defaultCategories = listOf(
+        /** v12 splits "Bills & Utilities" into two categories:
+         *   - "Utilities": electricity / water / gas / municipal taxes,
+         *   - "Bills": telecom recharges, DTH, broadband, insurance, rent…
+         *  Existing payments and learned merchant mappings are re-bucketed by
+         *  merchant keywords (utility providers), everything else stays a bill.
+         *  Monix's internal BILLS_AND_UTILITIES enum is untouched — the app
+         *  boundary (SmsProcessor.appCategoryOf) performs this split for new
+         *  messages, just like Transport/Fuel. */
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val utilityKeywords = listOf(
+                    "electric", "water", "piped gas", "gas bill", "gas", "municipal",
+                    "property tax", "corporation tax", "bescom", "mseb", "msedcl",
+                    "tneb", "bwssb", "torrent power", "adani electricity",
+                    "adani power", "adani gas", "indraprastha gas", "igl",
+                    "mahanagar gas", "mgl", "gail", "maintenance", "society"
+                )
+                val utilityPredicate: (String) -> String = { expr ->
+                    utilityKeywords.joinToString(" OR ") { "$expr LIKE '%$it%'" }
+                }
+                val paymentsExpr =
+                    "LOWER(COALESCE(vendor,'') || ' ' || COALESCE(rawMerchant,'') || ' ' || " +
+                        "COALESCE(merchantName,'') || ' ' || COALESCE(upiVpa,''))"
+                db.execSQL(
+                    "UPDATE payments SET category = 'Utilities' WHERE category = 'Bills & Utilities' " +
+                        "AND (" + utilityPredicate(paymentsExpr) + ")"
+                )
+                db.execSQL("UPDATE payments SET category = 'Bills' WHERE category = 'Bills & Utilities'")
+                db.execSQL(
+                    "UPDATE merchant_categories SET category = 'Utilities' " +
+                        "WHERE category = 'Bills & Utilities' AND (" + utilityPredicate("LOWER(vendor)") + ")"
+                )
+                db.execSQL("UPDATE merchant_categories SET category = 'Bills' WHERE category = 'Bills & Utilities'")
+
+                db.execSQL("DELETE FROM categories WHERE name = 'Bills & Utilities'")
+                defaultCategories.forEachIndexed { index, (name, emoji) ->
+                    db.execSQL(
+                        "INSERT OR IGNORE INTO categories (name, emoji, sortOrder) VALUES (?, ?, ?)",
+                        arrayOf(name, emoji, index)
+                    )
+                    db.execSQL(
+                        "UPDATE categories SET sortOrder = ? WHERE name = ?",
+                        arrayOf(index, name)
+                    )
+                }
+            }
+        }
+
+        /** The 15 canonical categories used across the app. */
+        val defaultCategories = listOf(
             "Food & Dining" to "🍔", "Groceries" to "🛒", "Transport" to "🚗", "Fuel" to "⛽",
             "Trips" to "✈️", "Sports" to "🏅", "Shopping" to "🛍️",
-            "Bills & Utilities" to "💡", "Entertainment" to "🎬", "Health & Pharmacy" to "🏥",
+            "Bills" to "🧾", "Utilities" to "💡", "Entertainment" to "🎬",
+            "Health & Pharmacy" to "🏥",
             "Investments & EMI" to "📈", "Transfers" to "🔄", "Other" to "📦", "Uncategorized" to "❓"
         )
 
@@ -189,8 +238,10 @@ abstract class MoniTrackerDatabase : RoomDatabase() {
                     MoniTrackerDatabase::class.java,
                     "monitracker_db"
                 )
-                .fallbackToDestructiveMigration()
-                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                // No destructive fallback: a missing migration must fail loudly
+                // instead of silently wiping the user's ledger. Every version
+                // path (4→5→…→12) is covered above.
+                .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                 .addCallback(SeedCallback())
                 .build()
                 INSTANCE = instance

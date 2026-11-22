@@ -11,6 +11,12 @@ interface MerchantCategoryDao {
     @Query("SELECT * FROM merchant_categories ORDER BY count DESC")
     fun getAll(): Flow<List<MerchantCategoryEntity>>
 
+    @Query("SELECT * FROM merchant_categories ORDER BY count DESC")
+    suspend fun getAllOnce(): List<MerchantCategoryEntity>
+
+    @Query("DELETE FROM merchant_categories")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM merchant_categories WHERE vendor = :vendor LIMIT 1")
     suspend fun getByVendor(vendor: String): MerchantCategoryEntity?
 

@@ -12,11 +12,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,13 +43,14 @@ import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 val categoryEmojis = mapOf(
     "Food & Dining" to "🍔", "Transport" to "🚗", "Fuel" to "⛽", "Shopping" to "🛍️", "Entertainment" to "🎬",
-    "Groceries" to "🛒", "Bills & Utilities" to "💡", "Health & Pharmacy" to "🏥", "Trips" to "✈️",
+    "Groceries" to "🛒", "Bills" to "🧾", "Utilities" to "💡", "Health & Pharmacy" to "🏥", "Trips" to "✈️",
     "Sports" to "🏅", "Investments & EMI" to "📈", "Transfers" to "🔄", "Other" to "📦", "Uncategorized" to "❓"
 )
 
@@ -58,7 +64,8 @@ private val categoryColors = mapOf(
     "Shopping" to Color(0xFFBA68C8),
     "Entertainment" to Color(0xFFF06292),
     "Groceries" to Color(0xFF81C784),
-    "Bills & Utilities" to Color(0xFFFFD54F),
+    "Bills" to Color(0xFFFFD54F),
+    "Utilities" to Color(0xFF4DB6AC),
     "Health & Pharmacy" to Color(0xFF4DD0E1),
     "Trips" to Color(0xFF7986CB),
     "Sports" to Color(0xFFFFB74D),
@@ -93,9 +100,17 @@ fun CategoryBreakdownBar(
     category: String,
     total: Double,
     percentage: Float,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .padding(bottom = 6.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "${emojiFor(category)}  $category",
@@ -109,6 +124,14 @@ fun CategoryBreakdownBar(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold
             )
+            Icon(
+                imageVector = Icons.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(start = 2.dp)
+                    .size(18.dp)
+            )
         }
         LinearProgressIndicator(
             progress = (percentage / 100f).coerceIn(0f, 1f),
@@ -118,6 +141,49 @@ fun CategoryBreakdownBar(
                 .fillMaxWidth()
                 .padding(top = 4.dp)
         )
+    }
+}
+
+private val listDateHeaderFormat = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale.ENGLISH)
+
+/**
+ * Date-grouped transaction rows shared by the Transactions list and the
+ * category detail screen. Input is expected newest-first (as the DAO returns).
+ */
+fun LazyListScope.groupedTransactionItems(
+    transactions: List<PaymentEntity>,
+    highlightEnabled: Boolean,
+    onToggleHighlight: (Long) -> Unit,
+    onSelect: (Long) -> Unit
+) {
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now()
+    val grouped = transactions.groupBy {
+        Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate()
+    }
+    grouped.forEach { (date, items) ->
+        val header = when (date) {
+            today -> "Today"
+            today.minusDays(1) -> "Yesterday"
+            else -> date.format(listDateHeaderFormat)
+        }
+        item(key = "header-$date") {
+            Text(
+                text = header,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+        items(items.size, key = { items[it].id }) { index ->
+            TransactionRow(
+                payment = items[index],
+                highlightEnabled = highlightEnabled,
+                onToggleHighlight = { onToggleHighlight(items[index].id) },
+                onClick = { onSelect(items[index].id) }
+            )
+        }
     }
 }
 

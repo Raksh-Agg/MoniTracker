@@ -984,6 +984,158 @@ public final class PaymentDao_Impl implements PaymentDao {
   }
 
   @Override
+  public Object getAllOnce(final Continuation<? super List<PaymentEntity>> $completion) {
+    final String _sql = "SELECT * FROM payments ORDER BY timestamp ASC, id ASC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<PaymentEntity>>() {
+      @Override
+      @NonNull
+      public List<PaymentEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfVendor = CursorUtil.getColumnIndexOrThrow(_cursor, "vendor");
+          final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
+          final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
+          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
+          final int _cursorIndexOfTimestamp = CursorUtil.getColumnIndexOrThrow(_cursor, "timestamp");
+          final int _cursorIndexOfSmsRaw = CursorUtil.getColumnIndexOrThrow(_cursor, "smsRaw");
+          final int _cursorIndexOfSmsRawHash = CursorUtil.getColumnIndexOrThrow(_cursor, "smsRawHash");
+          final int _cursorIndexOfSender = CursorUtil.getColumnIndexOrThrow(_cursor, "sender");
+          final int _cursorIndexOfSmsDate = CursorUtil.getColumnIndexOrThrow(_cursor, "smsDate");
+          final int _cursorIndexOfPaymentMethod = CursorUtil.getColumnIndexOrThrow(_cursor, "paymentMethod");
+          final int _cursorIndexOfNotes = CursorUtil.getColumnIndexOrThrow(_cursor, "notes");
+          final int _cursorIndexOfIsExcluded = CursorUtil.getColumnIndexOrThrow(_cursor, "isExcluded");
+          final int _cursorIndexOfInstitution = CursorUtil.getColumnIndexOrThrow(_cursor, "institution");
+          final int _cursorIndexOfAccountMask = CursorUtil.getColumnIndexOrThrow(_cursor, "accountMask");
+          final int _cursorIndexOfRawMerchant = CursorUtil.getColumnIndexOrThrow(_cursor, "rawMerchant");
+          final int _cursorIndexOfMerchantName = CursorUtil.getColumnIndexOrThrow(_cursor, "merchantName");
+          final int _cursorIndexOfUpiVpa = CursorUtil.getColumnIndexOrThrow(_cursor, "upiVpa");
+          final int _cursorIndexOfReferenceId = CursorUtil.getColumnIndexOrThrow(_cursor, "referenceId");
+          final int _cursorIndexOfAvailableBalance = CursorUtil.getColumnIndexOrThrow(_cursor, "availableBalance");
+          final int _cursorIndexOfIsSelfTransfer = CursorUtil.getColumnIndexOrThrow(_cursor, "isSelfTransfer");
+          final int _cursorIndexOfIsReversed = CursorUtil.getColumnIndexOrThrow(_cursor, "isReversed");
+          final int _cursorIndexOfReversesTxnId = CursorUtil.getColumnIndexOrThrow(_cursor, "reversesTxnId");
+          final int _cursorIndexOfSenderUnknown = CursorUtil.getColumnIndexOrThrow(_cursor, "senderUnknown");
+          final int _cursorIndexOfConfidence = CursorUtil.getColumnIndexOrThrow(_cursor, "confidence");
+          final int _cursorIndexOfTxnId = CursorUtil.getColumnIndexOrThrow(_cursor, "txnId");
+          final int _cursorIndexOfMerchantKey = CursorUtil.getColumnIndexOrThrow(_cursor, "merchantKey");
+          final int _cursorIndexOfIsHighlighted = CursorUtil.getColumnIndexOrThrow(_cursor, "isHighlighted");
+          final List<PaymentEntity> _result = new ArrayList<PaymentEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final PaymentEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final String _tmpVendor;
+            _tmpVendor = _cursor.getString(_cursorIndexOfVendor);
+            final double _tmpAmount;
+            _tmpAmount = _cursor.getDouble(_cursorIndexOfAmount);
+            final String _tmpType;
+            _tmpType = _cursor.getString(_cursorIndexOfType);
+            final String _tmpCategory;
+            _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
+            final long _tmpTimestamp;
+            _tmpTimestamp = _cursor.getLong(_cursorIndexOfTimestamp);
+            final String _tmpSmsRaw;
+            _tmpSmsRaw = _cursor.getString(_cursorIndexOfSmsRaw);
+            final int _tmpSmsRawHash;
+            _tmpSmsRawHash = _cursor.getInt(_cursorIndexOfSmsRawHash);
+            final String _tmpSender;
+            _tmpSender = _cursor.getString(_cursorIndexOfSender);
+            final Long _tmpSmsDate;
+            if (_cursor.isNull(_cursorIndexOfSmsDate)) {
+              _tmpSmsDate = null;
+            } else {
+              _tmpSmsDate = _cursor.getLong(_cursorIndexOfSmsDate);
+            }
+            final String _tmpPaymentMethod;
+            _tmpPaymentMethod = _cursor.getString(_cursorIndexOfPaymentMethod);
+            final String _tmpNotes;
+            _tmpNotes = _cursor.getString(_cursorIndexOfNotes);
+            final boolean _tmpIsExcluded;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfIsExcluded);
+            _tmpIsExcluded = _tmp != 0;
+            final String _tmpInstitution;
+            if (_cursor.isNull(_cursorIndexOfInstitution)) {
+              _tmpInstitution = null;
+            } else {
+              _tmpInstitution = _cursor.getString(_cursorIndexOfInstitution);
+            }
+            final String _tmpAccountMask;
+            _tmpAccountMask = _cursor.getString(_cursorIndexOfAccountMask);
+            final String _tmpRawMerchant;
+            if (_cursor.isNull(_cursorIndexOfRawMerchant)) {
+              _tmpRawMerchant = null;
+            } else {
+              _tmpRawMerchant = _cursor.getString(_cursorIndexOfRawMerchant);
+            }
+            final String _tmpMerchantName;
+            if (_cursor.isNull(_cursorIndexOfMerchantName)) {
+              _tmpMerchantName = null;
+            } else {
+              _tmpMerchantName = _cursor.getString(_cursorIndexOfMerchantName);
+            }
+            final String _tmpUpiVpa;
+            if (_cursor.isNull(_cursorIndexOfUpiVpa)) {
+              _tmpUpiVpa = null;
+            } else {
+              _tmpUpiVpa = _cursor.getString(_cursorIndexOfUpiVpa);
+            }
+            final String _tmpReferenceId;
+            if (_cursor.isNull(_cursorIndexOfReferenceId)) {
+              _tmpReferenceId = null;
+            } else {
+              _tmpReferenceId = _cursor.getString(_cursorIndexOfReferenceId);
+            }
+            final Double _tmpAvailableBalance;
+            if (_cursor.isNull(_cursorIndexOfAvailableBalance)) {
+              _tmpAvailableBalance = null;
+            } else {
+              _tmpAvailableBalance = _cursor.getDouble(_cursorIndexOfAvailableBalance);
+            }
+            final boolean _tmpIsSelfTransfer;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfIsSelfTransfer);
+            _tmpIsSelfTransfer = _tmp_1 != 0;
+            final boolean _tmpIsReversed;
+            final int _tmp_2;
+            _tmp_2 = _cursor.getInt(_cursorIndexOfIsReversed);
+            _tmpIsReversed = _tmp_2 != 0;
+            final String _tmpReversesTxnId;
+            if (_cursor.isNull(_cursorIndexOfReversesTxnId)) {
+              _tmpReversesTxnId = null;
+            } else {
+              _tmpReversesTxnId = _cursor.getString(_cursorIndexOfReversesTxnId);
+            }
+            final boolean _tmpSenderUnknown;
+            final int _tmp_3;
+            _tmp_3 = _cursor.getInt(_cursorIndexOfSenderUnknown);
+            _tmpSenderUnknown = _tmp_3 != 0;
+            final double _tmpConfidence;
+            _tmpConfidence = _cursor.getDouble(_cursorIndexOfConfidence);
+            final String _tmpTxnId;
+            _tmpTxnId = _cursor.getString(_cursorIndexOfTxnId);
+            final String _tmpMerchantKey;
+            _tmpMerchantKey = _cursor.getString(_cursorIndexOfMerchantKey);
+            final boolean _tmpIsHighlighted;
+            final int _tmp_4;
+            _tmp_4 = _cursor.getInt(_cursorIndexOfIsHighlighted);
+            _tmpIsHighlighted = _tmp_4 != 0;
+            _item = new PaymentEntity(_tmpId,_tmpVendor,_tmpAmount,_tmpType,_tmpCategory,_tmpTimestamp,_tmpSmsRaw,_tmpSmsRawHash,_tmpSender,_tmpSmsDate,_tmpPaymentMethod,_tmpNotes,_tmpIsExcluded,_tmpInstitution,_tmpAccountMask,_tmpRawMerchant,_tmpMerchantName,_tmpUpiVpa,_tmpReferenceId,_tmpAvailableBalance,_tmpIsSelfTransfer,_tmpIsReversed,_tmpReversesTxnId,_tmpSenderUnknown,_tmpConfidence,_tmpTxnId,_tmpMerchantKey,_tmpIsHighlighted);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
   public Object getPaymentById(final long id,
       final Continuation<? super PaymentEntity> $completion) {
     final String _sql = "SELECT * FROM payments WHERE id = ?";
@@ -1771,7 +1923,7 @@ public final class PaymentDao_Impl implements PaymentDao {
   @Override
   public Object getTotalDebit(final long from, final long to,
       final Continuation<? super Double> $completion) {
-    final String _sql = "SELECT SUM(amount) FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= ? AND timestamp <= ?";
+    final String _sql = "SELECT SUM(amount) FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND timestamp >= ? AND timestamp <= ?";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, from);
@@ -1808,7 +1960,7 @@ public final class PaymentDao_Impl implements PaymentDao {
   @Override
   public Object getTotalCredit(final long from, final long to,
       final Continuation<? super Double> $completion) {
-    final String _sql = "SELECT SUM(amount) FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= ? AND timestamp <= ?";
+    final String _sql = "SELECT SUM(amount) FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND timestamp >= ? AND timestamp <= ?";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, from);
@@ -1845,7 +1997,7 @@ public final class PaymentDao_Impl implements PaymentDao {
   @Override
   public Object getCategorySummary(final long from, final long to,
       final Continuation<? super List<CategoryTotal>> $completion) {
-    final String _sql = "SELECT category, SUM(amount) as total FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= ? AND timestamp <= ? GROUP BY category ORDER BY total DESC";
+    final String _sql = "SELECT category, SUM(amount) as total FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND timestamp >= ? AND timestamp <= ? GROUP BY category ORDER BY total DESC";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, from);
@@ -1882,7 +2034,7 @@ public final class PaymentDao_Impl implements PaymentDao {
   @Override
   public Object getCreditCategorySummary(final long from, final long to,
       final Continuation<? super List<CategoryTotal>> $completion) {
-    final String _sql = "SELECT category, SUM(amount) as total FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= ? AND timestamp <= ? GROUP BY category ORDER BY total DESC";
+    final String _sql = "SELECT category, SUM(amount) as total FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND timestamp >= ? AND timestamp <= ? GROUP BY category ORDER BY total DESC";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, from);
@@ -2081,7 +2233,7 @@ public final class PaymentDao_Impl implements PaymentDao {
   @Override
   public Object getTransactionCount(final long from, final long to,
       final Continuation<? super Integer> $completion) {
-    final String _sql = "SELECT COUNT(*) FROM payments WHERE isExcluded = 0 AND senderUnknown = 0 AND timestamp >= ? AND timestamp <= ?";
+    final String _sql = "SELECT COUNT(*) FROM payments WHERE isExcluded = 0 AND timestamp >= ? AND timestamp <= ?";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, from);

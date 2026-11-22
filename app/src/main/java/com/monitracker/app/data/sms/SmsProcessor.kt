@@ -59,14 +59,31 @@ class SmsProcessor(private val context: Context) {
         return fuelKeywords.any { text.contains(it) }
     }
 
+    /** Utility-provider markers used to split the engine's BILLS_AND_UTILITIES
+     *  category into "Utilities" (electricity/water/gas/taxes) vs "Bills"
+     *  (recharges, DTH, broadband, insurance, rent…). */
+    private val utilityKeywords = listOf(
+        "electric", "water", "piped gas", "gas bill", "gas", "municipal", "property tax",
+        "corporation tax", "bescom", "mseb", "msedcl", "tneb", "bwssb",
+        "torrent power", "adani electricity", "adani power", "adani gas",
+        "indraprastha gas", "igl", "mahanagar gas", "mgl", "gail",
+        "maintenance", "society"
+    )
+
+    private fun isUtilityMerchant(txn: ParsedTransaction): Boolean {
+        val text = listOfNotNull(txn.merchantName, txn.rawMerchant, txn.upiVpa, txn.senderId)
+            .joinToString(" ").lowercase()
+        return utilityKeywords.any { text.contains(it) }
+    }
+
     /** App-facing category for a Monix result: TRANSPORT_AND_FUEL is split
-     *  into "Fuel" (petrol pumps) vs "Transport" (cabs/metro/…). */
-    private fun appCategoryOf(txn: ParsedTransaction): String =
-        if (txn.category == Category.TRANSPORT_AND_FUEL) {
-            if (isFuelMerchant(txn)) "Fuel" else "Transport"
-        } else {
-            txn.category.label
-        }
+     *  into "Fuel" (petrol pumps) vs "Transport" (cabs/metro/…), and
+     *  BILLS_AND_UTILITIES into "Utilities" vs "Bills". */
+    private fun appCategoryOf(txn: ParsedTransaction): String = when (txn.category) {
+        Category.TRANSPORT_AND_FUEL -> if (isFuelMerchant(txn)) "Fuel" else "Transport"
+        Category.BILLS_AND_UTILITIES -> if (isUtilityMerchant(txn)) "Utilities" else "Bills"
+        else -> txn.category.label
+    }
 
     /** Map a Monix result onto the full v7 column set. Every field the engine
      *  extracted gets its own column — nothing is hidden in `notes`. */

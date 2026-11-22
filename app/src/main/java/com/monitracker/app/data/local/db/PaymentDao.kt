@@ -13,6 +13,10 @@ interface PaymentDao {
     @Query("SELECT * FROM payments ORDER BY timestamp DESC")
     fun getAllPayments(): Flow<List<PaymentEntity>>
 
+    /** Snapshot for backup export (not observed). */
+    @Query("SELECT * FROM payments ORDER BY timestamp ASC, id ASC")
+    suspend fun getAllOnce(): List<PaymentEntity>
+
     @Query("SELECT * FROM payments WHERE id = :id")
     suspend fun getPaymentById(id: Long): PaymentEntity?
 
@@ -41,22 +45,22 @@ interface PaymentDao {
     @Query("SELECT * FROM payments WHERE type = :type ORDER BY timestamp DESC")
     fun getPaymentsByType(type: String): Flow<List<PaymentEntity>>
 
-    @Query("SELECT SUM(amount) FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= :from AND timestamp <= :to")
+    @Query("SELECT SUM(amount) FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND timestamp >= :from AND timestamp <= :to")
     suspend fun getTotalDebit(from: Long, to: Long): Double?
 
-    @Query("SELECT SUM(amount) FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= :from AND timestamp <= :to")
+    @Query("SELECT SUM(amount) FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND timestamp >= :from AND timestamp <= :to")
     suspend fun getTotalCredit(from: Long, to: Long): Double?
 
-    @Query("SELECT category, SUM(amount) as total FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= :from AND timestamp <= :to GROUP BY category ORDER BY total DESC")
+    @Query("SELECT category, SUM(amount) as total FROM payments WHERE type = 'DEBIT' AND isExcluded = 0 AND timestamp >= :from AND timestamp <= :to GROUP BY category ORDER BY total DESC")
     suspend fun getCategorySummary(from: Long, to: Long): List<CategoryTotal>
 
-    @Query("SELECT category, SUM(amount) as total FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND senderUnknown = 0 AND timestamp >= :from AND timestamp <= :to GROUP BY category ORDER BY total DESC")
+    @Query("SELECT category, SUM(amount) as total FROM payments WHERE type = 'CREDIT' AND isExcluded = 0 AND timestamp >= :from AND timestamp <= :to GROUP BY category ORDER BY total DESC")
     suspend fun getCreditCategorySummary(from: Long, to: Long): List<CategoryTotal>
 
     @Query("SELECT * FROM payments WHERE category = :category AND timestamp >= :from AND timestamp <= :to ORDER BY timestamp DESC")
     fun getPaymentsByCategory(category: String, from: Long, to: Long): Flow<List<PaymentEntity>>
 
-    @Query("SELECT COUNT(*) FROM payments WHERE isExcluded = 0 AND senderUnknown = 0 AND timestamp >= :from AND timestamp <= :to")
+    @Query("SELECT COUNT(*) FROM payments WHERE isExcluded = 0 AND timestamp >= :from AND timestamp <= :to")
     suspend fun getTransactionCount(from: Long, to: Long): Int
 
     @Query("UPDATE payments SET category = :category WHERE vendor LIKE '%' || :vendor || '%' AND (category = 'Uncategorized' OR category = '')")

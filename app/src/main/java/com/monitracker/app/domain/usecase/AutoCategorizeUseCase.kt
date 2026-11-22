@@ -7,7 +7,7 @@ class AutoCategorizeUseCase(
     private val merchantCategoryDao: MerchantCategoryDao
 ) {
     // Expanded vendor-to-category mapping for Indian context.
-    // Values use ONLY the 13 canonical app categories.
+    // Values use ONLY the 15 canonical app categories.
     private val vendorCategoryMap = mapOf(
         // Shopping
         "amazon" to "Shopping",
@@ -102,25 +102,44 @@ class AutoCategorizeUseCase(
         "dmart" to "Groceries",
         "spencers" to "Groceries",
 
-        // Bills & utilities (incl. recharges)
-        "recharge" to "Bills & Utilities",
-        "electricity" to "Bills & Utilities",
-        "gas" to "Bills & Utilities",
-        "water" to "Bills & Utilities",
-        "broadband" to "Bills & Utilities",
-        "internet" to "Bills & Utilities",
-        "mobile" to "Bills & Utilities",
-        "dth" to "Bills & Utilities",
-        "bill pay" to "Bills & Utilities",
-        "airtel" to "Bills & Utilities",
-        "jio" to "Bills & Utilities",
-        "vodafone" to "Bills & Utilities",
-        "vi" to "Bills & Utilities",
+        // Utility bills (electricity, water, gas, municipal taxes)
+        "electricity" to "Utilities",
+        "electric" to "Utilities",
+        "water" to "Utilities",
+        "gas" to "Utilities",
+        "piped gas" to "Utilities",
+        "municipal" to "Utilities",
+        "property tax" to "Utilities",
+        "bescom" to "Utilities",
+        "mseb" to "Utilities",
+        "tneb" to "Utilities",
+        "bwssb" to "Utilities",
+        "maintenance" to "Utilities",
+        "society" to "Utilities",
+
+        // Bills (recharges, DTH, broadband, telecom)
+        "recharge" to "Bills",
+        "broadband" to "Bills",
+        "internet" to "Bills",
+        "mobile" to "Bills",
+        "dth" to "Bills",
+        "bill pay" to "Bills",
+        "airtel" to "Bills",
+        "jio" to "Bills",
+        "vodafone" to "Bills",
+        "postpaid" to "Bills",
+        "landline" to "Bills",
+        "tata sky" to "Bills",
+        "tata play" to "Bills",
+        "dish tv" to "Bills",
+        "insurance" to "Bills",
+        "life insurance" to "Bills",
+        "health insurance" to "Bills",
+        "house rent" to "Bills",
+        "rent payment" to "Bills",
+        "landlord" to "Bills",
 
         // Financial commitments
-        "insurance" to "Investments & EMI",
-        "life insurance" to "Investments & EMI",
-        "health insurance" to "Investments & EMI",
         "emi" to "Investments & EMI",
         "loan" to "Investments & EMI",
         "dividend" to "Investments & EMI",

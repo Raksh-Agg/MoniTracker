@@ -20,6 +20,12 @@ interface CategoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(category: CategoryEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(category: CategoryEntity): Long
+
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
+
     @Query("UPDATE categories SET name = :name, emoji = :emoji WHERE id = :id")
     suspend fun update(id: Long, name: String, emoji: String)
 

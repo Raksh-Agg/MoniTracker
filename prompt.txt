@@ -1,0 +1,194 @@
+# Full App Retheme — Obsidian & Champagne
+
+I want you to completely redesign the visual appearance and color theme of my existing Android money tracker app. The app is already built, and all functionality, screens, buttons, navigation, and components are working. This task is strictly a **visual redesign and color/theme overhaul**.
+
+## Design Direction
+
+Use a premium **Obsidian & Champagne** aesthetic. The app should feel sophisticated, polished, modern, luxurious, and visually pleasing. Avoid the generic Material Design green finance-app look.
+
+The design should be primarily dark, using rich blacks, charcoal surfaces, subtle tonal layering, and warm champagne/gold accents. The gold should feel elegant rather than yellow, orange, or overly flashy.
+
+**Credit and debit colors are reserved and must not be changed.**
+- Credit: Green
+- Debit: Red
+
+Gold/champagne must never be used to represent income, expenses, profits, losses, credits, or debits. It is strictly for UI accents and interactive elements.
+
+## Color Palette
+
+Use the following colors consistently throughout the app:
+
+| Role | Color | Hex |
+|---|---|---|
+| Main background | Obsidian | `#141414` |
+| Primary surface | Charcoal | `#222222` |
+| Primary accent | Champagne Gold | `#C6A96C` |
+| Secondary accent | Light Champagne | `#E6D5AB` |
+| Elevated surface | Warm Graphite | `#35332E` |
+| Primary text | Warm Ivory | `#F0EEE9` |
+| Secondary text | Muted Stone | `#A9A49A` |
+| Outline / divider | Dark Warm Grey | `#48443B` |
+| Disabled elements | Dim Grey | `#66645F` |
+| Credit | Existing Green | Preserve current value |
+| Debit | Existing Red | Preserve current value |
+
+## Button Redesign
+
+Completely restyle all buttons across the entire app. Buttons are one of the most important parts of this redesign.
+
+### Primary buttons
+- Use champagne gold as the primary color.
+- Add subtle gradients where appropriate, transitioning between champagne shades.
+- Add a restrained glossy highlight, preferably near the top edge.
+- Use subtle shadows and depth to make buttons feel elevated.
+- Use dark text/icons on gold backgrounds for contrast.
+- Buttons should look polished, premium, and slightly shiny — not flat.
+
+### Secondary buttons
+- Use charcoal or warm graphite surfaces.
+- Use subtle outlines in champagne/bronze.
+- Use champagne-colored icons or text selectively.
+- Keep them visually distinct from primary buttons without competing for attention.
+
+### Tertiary, text and icon buttons
+- No heavy background.
+- Use warm white, muted champagne, or soft grey.
+- Add a subtle pressed state.
+
+### Button interaction states
+Implement appropriate visual states:
+- Default
+- Pressed
+- Disabled
+- Focused (where relevant)
+
+Use restrained effects. Avoid excessive glow, neon, oversized gradients, or exaggerated animations.
+
+## Entire App Retheme
+
+Apply the new palette to the **whole app**, not just the buttons.
+
+### 1. Backgrounds and surfaces
+- Replace existing backgrounds with obsidian/charcoal tones.
+- Create a subtle hierarchy between the main background, cards, elevated surfaces, dialogs, and bottom navigation.
+- Avoid using the same shade for every component.
+- Cards should have subtle contrast against the background without looking like boxes everywhere.
+
+### 2. Navigation and selected states
+- Retheme bottom navigation, tabs, selected items, active filters, navigation icons, and indicators.
+- Selected states should use champagne/gold subtly.
+- Unselected states should use muted neutral tones.
+- Make navigation look intentional and consistent.
+
+### 3. Cards and containers
+- Update transaction cards, dashboard cards, summary cards, modal containers, dialogs, sheets, and other surfaces.
+- Use layered dark surfaces.
+- Apply subtle borders only where needed.
+- Avoid excessive outlines.
+
+### 4. Typography and text
+- Primary text: warm ivory.
+- Secondary text: muted stone.
+- Supporting text, timestamps, hints, and inactive labels should have a clear hierarchy.
+- Ensure text remains readable and accessible.
+
+### 5. Inputs and forms
+- Retheme text fields, search boxes, dropdowns, selection controls, date pickers, checkboxes, radio buttons, and switches.
+- Focused input borders and active indicators should use champagne.
+- Input backgrounds should blend naturally with the dark surfaces.
+
+### 6. Charts, graphs and statistics
+- Retheme charts, graph axes, gridlines, legends, progress bars, and breakdown indicators.
+- Use champagne and neutral tones for non-financial UI data.
+- Do not use champagne to represent credit or debit data.
+- Preserve the existing credit-green and debit-red meanings wherever financial data is represented.
+
+### 7. Chips, badges and filters
+- Update category chips, transaction filters, date filters, selection badges, and other pill-shaped elements.
+- Use subtle tinted backgrounds and elegant gold/neutral text.
+- Credit and debit filters must retain their respective green and red identities.
+
+### 8. Icons
+- Retheme icons consistently.
+- Use champagne for selected/action icons, muted stone for inactive icons, and warm ivory for important neutral icons.
+- Preserve the meaning and identity of credit/debit icons.
+
+### 9. Dialogs, popups and bottom sheets
+- Use charcoal/graphite backgrounds.
+- Retheme dividers, buttons, icons, text, input fields, and confirmation states.
+- Keep the visual hierarchy clean and premium.
+
+### 10. System bars
+- Coordinate the status bar, navigation bar, and system icon colors with the new theme.
+- Avoid jarring color transitions between the app and system UI.
+
+## Category Colors
+
+Keep transaction category colors distinguishable. They should work against the dark background and should not clash with the champagne theme.
+
+Use a cohesive, slightly muted palette instead of random highly saturated rainbow colors. Category colors may include muted blue, lavender, dusty rose, amber, cyan, and sage.
+
+Do not replace category colors with gold. Gold is the app's primary UI accent; category colors must still help users distinguish categories from one another.
+
+## Technical Requirements
+
+- First inspect the entire project and identify where colors and theme definitions are centralized.
+- The project uses Kotlin and Jetpack Compose. Prioritize the existing theme architecture and reusable components.
+- Update centralized theme definitions first, then reusable UI components.
+- Identify hardcoded colors throughout the codebase and replace them where appropriate.
+- Update XML colors/resources only where required.
+- Check for colors defined in multiple places to avoid inconsistencies.
+- Prefer reusable theme values over scattered hardcoded hex colors.
+- If the app already has a centralized theme system, extend/refactor it instead of creating a competing theme architecture.
+
+## Strict Constraints — Do Not Break the App
+
+**This is a visual-only task.**
+
+Do not:
+- Change business logic.
+- Change transaction calculations.
+- Change credit/debit logic.
+- Change database schemas or stored data.
+- Change APIs or data models.
+- Change navigation behavior.
+- Change button actions.
+- Remove, add, or rearrange app features.
+- Alter screen layouts unless a minor visual adjustment is genuinely necessary for the new styling.
+- Modify any functionality just to accommodate the redesign.
+
+All existing features, screen layouts, interactions, behavior, and functionality must remain intact.
+
+## Quality Expectations
+
+The final result should feel like a carefully designed premium financial app — cohesive, sophisticated, and beautiful.
+
+Avoid:
+- Default Material 3 appearance.
+- Flat, lifeless buttons.
+- Excessive gold everywhere.
+- Yellow-orange gold.
+- Neon effects.
+- Too many borders.
+- Random colors.
+- Inconsistent styling between screens.
+- Making every surface identical.
+- Overusing gradients or shadows.
+
+Use gold intentionally. Create depth through subtle tonal differences, carefully selected surfaces, and polished interactive elements.
+
+## Implementation Workflow
+
+1. Inspect the entire project and understand its current theme structure.
+2. Identify every relevant color definition and hardcoded color.
+3. Establish the new centralized palette.
+4. Update all screens and reusable components to use the new theme.
+5. Redesign button styles and interaction states.
+6. Retheme all remaining UI elements.
+7. Check consistency across light/dark handling if the project supports both.
+8. Compile/build the project and resolve any errors introduced by the redesign.
+9. Summarize all files changed and what was redesigned.
+
+Do not stop after changing `Theme.kt`. I want the redesign applied across the entire app.
+
+**Start by inspecting the project, then implement the redesign directly. Do not merely give me suggestions or a plan.**

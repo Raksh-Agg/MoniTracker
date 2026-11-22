@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-38:12
-INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-38:12
-INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-38:12
-INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-38:12
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:2:1-39:12
 MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /home/rakshit/.gradle/caches/transforms-3/13360f9c86fb35217bb2ce3f126e0300/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.appcompat:appcompat:1.6.1] /home/rakshit/.gradle/caches/transforms-3/313e6f8c07681ef46454091dbdab2285/transformed/appcompat-1.6.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /home/rakshit/.gradle/caches/transforms-3/56566585aae4edc236c11ed0d64f9f1c/transformed/drawerlayout-1.0.0/AndroidManifest.xml:17:1-22:12
@@ -103,8 +103,8 @@ ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml
 	android:name
 		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:7:22-74
 application
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:9:5-37:19
-INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:9:5-37:19
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:9:5-38:19
+INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:9:5-38:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.6.7] /home/rakshit/.gradle/caches/transforms-3/e2f365b5803bee8b97ef16e3c8f00cae/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.6.7] /home/rakshit/.gradle/caches/transforms-3/e2f365b5803bee8b97ef16e3c8f00cae/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.work:work-runtime:2.9.1] /home/rakshit/.gradle/caches/transforms-3/a8e4efbdd0a7a64a450f46f637d8d5a9/transformed/work-runtime-2.9.1/AndroidManifest.xml:28:5-143:19
@@ -144,39 +144,41 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /home/rakshit/.gradle/cache
 	android:name
 		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:10:9-39
 activity#com.monitracker.app.MainActivity
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:19:9-27:20
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:19:9-28:20
+	android:launchMode
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:22:13-43
 	android:exported
 		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:21:13-36
 	android:theme
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:22:13-53
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:23:13-53
 	android:name
 		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:20:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:23:13-26:29
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:24:13-27:29
 action#android.intent.action.MAIN
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:24:17-69
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:25:17-69
 	android:name
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:24:25-66
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:25:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:25:17-77
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:26:17-77
 	android:name
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:25:27-74
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:26:27-74
 receiver#com.monitracker.app.data.sms.SmsReceiver
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:29:9-36:20
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:30:9-37:20
 	android:exported
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:31:13-36
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:32:13-36
 	android:permission
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:32:13-66
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:33:13-66
 	android:name
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:30:13-49
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:31:13-49
 intent-filter#action:name:android.provider.Telephony.SMS_RECEIVED
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:33:13-35:29
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:34:13-36:29
 	android:priority
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:33:28-50
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:34:28-50
 action#android.provider.Telephony.SMS_RECEIVED
-ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:34:17-82
+ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:35:17-82
 	android:name
-		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:34:25-79
+		ADDED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml:35:25-79
 uses-sdk
 INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/rakshit/Gen/Coding/MoniTracker/app/src/main/AndroidManifest.xml

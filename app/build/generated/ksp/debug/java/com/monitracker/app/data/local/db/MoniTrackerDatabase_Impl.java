@@ -36,7 +36,7 @@ public final class MoniTrackerDatabase_Impl extends MoniTrackerDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(11) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(12) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vendor` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `smsRaw` TEXT NOT NULL, `smsRawHash` INTEGER NOT NULL, `sender` TEXT NOT NULL, `smsDate` INTEGER, `paymentMethod` TEXT NOT NULL, `notes` TEXT NOT NULL, `isExcluded` INTEGER NOT NULL, `institution` TEXT, `accountMask` TEXT NOT NULL, `rawMerchant` TEXT, `merchantName` TEXT, `upiVpa` TEXT, `referenceId` TEXT, `availableBalance` REAL, `isSelfTransfer` INTEGER NOT NULL, `isReversed` INTEGER NOT NULL, `reversesTxnId` TEXT, `senderUnknown` INTEGER NOT NULL, `confidence` REAL NOT NULL, `txnId` TEXT NOT NULL, `merchantKey` TEXT NOT NULL, `isHighlighted` INTEGER NOT NULL)");

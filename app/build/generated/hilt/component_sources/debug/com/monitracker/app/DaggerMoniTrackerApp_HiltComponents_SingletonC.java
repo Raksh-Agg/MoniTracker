@@ -7,12 +7,15 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
 import com.monitracker.app.data.AppPreferences;
+import com.monitracker.app.data.backup.BackupManager;
 import com.monitracker.app.data.local.db.CategoryDao;
 import com.monitracker.app.data.local.db.MerchantCategoryDao;
 import com.monitracker.app.data.local.db.MoniTrackerDatabase;
 import com.monitracker.app.data.local.db.PaymentDao;
 import com.monitracker.app.data.repository.PaymentRepository;
 import com.monitracker.app.domain.usecase.AutoCategorizeUseCase;
+import com.monitracker.app.ui.category.CategoryTransactionsViewModel;
+import com.monitracker.app.ui.category.CategoryTransactionsViewModel_HiltModules_KeyModule_ProvideFactory;
 import com.monitracker.app.ui.dashboard.DashboardViewModel;
 import com.monitracker.app.ui.dashboard.DashboardViewModel_HiltModules_KeyModule_ProvideFactory;
 import com.monitracker.app.ui.settings.SettingsViewModel;
@@ -378,7 +381,7 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
     @Override
     public Set<String> getViewModelKeys() {
-      return SetBuilder.<String>newSetBuilder(4).add(DashboardViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(SettingsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(TransactionDetailViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(TransactionsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).build();
+      return SetBuilder.<String>newSetBuilder(5).add(CategoryTransactionsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(DashboardViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(SettingsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(TransactionDetailViewModel_HiltModules_KeyModule_ProvideFactory.provide()).add(TransactionsViewModel_HiltModules_KeyModule_ProvideFactory.provide()).build();
     }
 
     @Override
@@ -406,6 +409,8 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
     private final ViewModelCImpl viewModelCImpl = this;
 
+    private Provider<CategoryTransactionsViewModel> categoryTransactionsViewModelProvider;
+
     private Provider<DashboardViewModel> dashboardViewModelProvider;
 
     private Provider<SettingsViewModel> settingsViewModelProvider;
@@ -427,15 +432,16 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
     @SuppressWarnings("unchecked")
     private void initialize(final SavedStateHandle savedStateHandleParam,
         final ViewModelLifecycle viewModelLifecycleParam) {
-      this.dashboardViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 0);
-      this.settingsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 1);
-      this.transactionDetailViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 2);
-      this.transactionsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 3);
+      this.categoryTransactionsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 0);
+      this.dashboardViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 1);
+      this.settingsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 2);
+      this.transactionDetailViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 3);
+      this.transactionsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 4);
     }
 
     @Override
     public Map<String, javax.inject.Provider<ViewModel>> getHiltViewModelMap() {
-      return MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(4).put("com.monitracker.app.ui.dashboard.DashboardViewModel", ((Provider) dashboardViewModelProvider)).put("com.monitracker.app.ui.settings.SettingsViewModel", ((Provider) settingsViewModelProvider)).put("com.monitracker.app.ui.transactions.TransactionDetailViewModel", ((Provider) transactionDetailViewModelProvider)).put("com.monitracker.app.ui.transactions.TransactionsViewModel", ((Provider) transactionsViewModelProvider)).build();
+      return MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(5).put("com.monitracker.app.ui.category.CategoryTransactionsViewModel", ((Provider) categoryTransactionsViewModelProvider)).put("com.monitracker.app.ui.dashboard.DashboardViewModel", ((Provider) dashboardViewModelProvider)).put("com.monitracker.app.ui.settings.SettingsViewModel", ((Provider) settingsViewModelProvider)).put("com.monitracker.app.ui.transactions.TransactionDetailViewModel", ((Provider) transactionDetailViewModelProvider)).put("com.monitracker.app.ui.transactions.TransactionsViewModel", ((Provider) transactionsViewModelProvider)).build();
     }
 
     @Override
@@ -464,16 +470,19 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
       @Override
       public T get() {
         switch (id) {
-          case 0: // com.monitracker.app.ui.dashboard.DashboardViewModel 
+          case 0: // com.monitracker.app.ui.category.CategoryTransactionsViewModel 
+          return (T) new CategoryTransactionsViewModel(viewModelCImpl.savedStateHandle, singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.appPreferencesProvider.get());
+
+          case 1: // com.monitracker.app.ui.dashboard.DashboardViewModel 
           return (T) new DashboardViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.appPreferencesProvider.get());
 
-          case 1: // com.monitracker.app.ui.settings.SettingsViewModel 
-          return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+          case 2: // com.monitracker.app.ui.settings.SettingsViewModel 
+          return (T) new SettingsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get(), singletonCImpl.backupManagerProvider.get(), ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 2: // com.monitracker.app.ui.transactions.TransactionDetailViewModel 
+          case 3: // com.monitracker.app.ui.transactions.TransactionDetailViewModel 
           return (T) new TransactionDetailViewModel(viewModelCImpl.savedStateHandle, singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.provideAutoCategorizeUseCaseProvider.get());
 
-          case 3: // com.monitracker.app.ui.transactions.TransactionsViewModel 
+          case 4: // com.monitracker.app.ui.transactions.TransactionsViewModel 
           return (T) new TransactionsViewModel(singletonCImpl.providePaymentRepositoryProvider.get(), singletonCImpl.provideCategoryDaoProvider.get(), singletonCImpl.appPreferencesProvider.get());
 
           default: throw new AssertionError(id);
@@ -566,6 +575,8 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
 
     private Provider<CategoryDao> provideCategoryDaoProvider;
 
+    private Provider<BackupManager> backupManagerProvider;
+
     private Provider<MerchantCategoryDao> provideMerchantCategoryDaoProvider;
 
     private Provider<AutoCategorizeUseCase> provideAutoCategorizeUseCaseProvider;
@@ -583,8 +594,9 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
       this.providePaymentRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<PaymentRepository>(singletonCImpl, 0));
       this.appPreferencesProvider = DoubleCheck.provider(new SwitchingProvider<AppPreferences>(singletonCImpl, 3));
       this.provideCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<CategoryDao>(singletonCImpl, 4));
-      this.provideMerchantCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<MerchantCategoryDao>(singletonCImpl, 6));
-      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 5));
+      this.backupManagerProvider = DoubleCheck.provider(new SwitchingProvider<BackupManager>(singletonCImpl, 5));
+      this.provideMerchantCategoryDaoProvider = DoubleCheck.provider(new SwitchingProvider<MerchantCategoryDao>(singletonCImpl, 7));
+      this.provideAutoCategorizeUseCaseProvider = DoubleCheck.provider(new SwitchingProvider<AutoCategorizeUseCase>(singletonCImpl, 6));
     }
 
     @Override
@@ -635,10 +647,13 @@ public final class DaggerMoniTrackerApp_HiltComponents_SingletonC {
           case 4: // com.monitracker.app.data.local.db.CategoryDao 
           return (T) AppModule_ProvideCategoryDaoFactory.provideCategoryDao(singletonCImpl.provideDatabaseProvider.get());
 
-          case 5: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
+          case 5: // com.monitracker.app.data.backup.BackupManager 
+          return (T) new BackupManager(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.provideDatabaseProvider.get(), singletonCImpl.appPreferencesProvider.get());
+
+          case 6: // com.monitracker.app.domain.usecase.AutoCategorizeUseCase 
           return (T) AppModule_ProvideAutoCategorizeUseCaseFactory.provideAutoCategorizeUseCase(singletonCImpl.provideMerchantCategoryDaoProvider.get());
 
-          case 6: // com.monitracker.app.data.local.db.MerchantCategoryDao 
+          case 7: // com.monitracker.app.data.local.db.MerchantCategoryDao 
           return (T) AppModule_ProvideMerchantCategoryDaoFactory.provideMerchantCategoryDao(singletonCImpl.provideDatabaseProvider.get());
 
           default: throw new AssertionError(id);

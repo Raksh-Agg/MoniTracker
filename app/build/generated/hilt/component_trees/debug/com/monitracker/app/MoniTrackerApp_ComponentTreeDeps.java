@@ -20,6 +20,8 @@ import dagger.hilt.processor.internal.definecomponent.codegen._dagger_hilt_compo
 import hilt_aggregated_deps._com_monitracker_app_AppModule;
 import hilt_aggregated_deps._com_monitracker_app_MainActivity_GeneratedInjector;
 import hilt_aggregated_deps._com_monitracker_app_MoniTrackerApp_GeneratedInjector;
+import hilt_aggregated_deps._com_monitracker_app_ui_category_CategoryTransactionsViewModel_HiltModules_BindsModule;
+import hilt_aggregated_deps._com_monitracker_app_ui_category_CategoryTransactionsViewModel_HiltModules_KeyModule;
 import hilt_aggregated_deps._com_monitracker_app_ui_dashboard_DashboardViewModel_HiltModules_BindsModule;
 import hilt_aggregated_deps._com_monitracker_app_ui_dashboard_DashboardViewModel_HiltModules_KeyModule;
 import hilt_aggregated_deps._com_monitracker_app_ui_settings_SettingsViewModel_HiltModules_BindsModule;
@@ -71,6 +73,8 @@ import hilt_aggregated_deps._dagger_hilt_android_internal_modules_HiltWrapper_Ac
         _com_monitracker_app_AppModule.class,
         _com_monitracker_app_MainActivity_GeneratedInjector.class,
         _com_monitracker_app_MoniTrackerApp_GeneratedInjector.class,
+        _com_monitracker_app_ui_category_CategoryTransactionsViewModel_HiltModules_BindsModule.class,
+        _com_monitracker_app_ui_category_CategoryTransactionsViewModel_HiltModules_KeyModule.class,
         _com_monitracker_app_ui_dashboard_DashboardViewModel_HiltModules_BindsModule.class,
         _com_monitracker_app_ui_dashboard_DashboardViewModel_HiltModules_KeyModule.class,
         _com_monitracker_app_ui_settings_SettingsViewModel_HiltModules_BindsModule.class,

@@ -42,6 +42,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monitracker.app.data.local.db.CategoryEntity
@@ -63,6 +65,15 @@ fun SettingsScreen(
     var showAddCategory by rememberSaveable { mutableStateOf(false) }
     var editingCategory by remember { mutableStateOf<CategoryEntity?>(null) }
     var showClearConfirm by rememberSaveable { mutableStateOf(false) }
+    var showImportConfirm by rememberSaveable { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> uri?.let(viewModel::exportBackup) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let(viewModel::importBackup) }
 
     // Surface transient messages once
     message?.let { msg ->
@@ -257,9 +268,48 @@ fun SettingsScreen(
             }
         }
 
+        // --- Spending reports ----------------------------------------------
+        item {
+            SectionCard(title = "Spending reports") {
+                Text(
+                    "Daily at 11:00 PM · Weekly on Sunday at 10:00 PM",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = viewModel::sendTestReport,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Send test notification")
+                }
+            }
+        }
+
         // --- Danger zone ---------------------------------------------------
         item {
             SectionCard(title = "Data") {
+                OutlinedButton(
+                    onClick = { exportLauncher.launch("monitracker-backup.json") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Export backup")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = { showImportConfirm = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Import backup")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    "A backup file keeps your transactions, notes, categories and " +
+                        "settings safe across an uninstall/reinstall.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = { showClearConfirm = true },
                     modifier = Modifier.fillMaxWidth()
@@ -311,6 +361,28 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirm = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showImportConfirm) {
+        AlertDialog(
+            onDismissRequest = { showImportConfirm = false },
+            title = { Text("Import backup?") },
+            text = {
+                Text(
+                    "This replaces all current transactions, notes, categories and " +
+                        "settings with the contents of the backup file."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showImportConfirm = false
+                    importLauncher.launch(arrayOf("*/*"))
+                }) { Text("Choose file") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportConfirm = false }) { Text("Cancel") }
             }
         )
     }

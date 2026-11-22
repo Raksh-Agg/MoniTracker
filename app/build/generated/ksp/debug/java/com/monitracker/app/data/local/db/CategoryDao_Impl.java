@@ -37,6 +37,10 @@ public final class CategoryDao_Impl implements CategoryDao {
 
   private final EntityInsertionAdapter<CategoryEntity> __insertionAdapterOfCategoryEntity;
 
+  private final EntityInsertionAdapter<CategoryEntity> __insertionAdapterOfCategoryEntity_1;
+
+  private final SharedSQLiteStatement __preparedStmtOfDeleteAll;
+
   private final SharedSQLiteStatement __preparedStmtOfUpdate;
 
   private final SharedSQLiteStatement __preparedStmtOfDeleteById;
@@ -59,6 +63,30 @@ public final class CategoryDao_Impl implements CategoryDao {
         statement.bindString(2, entity.getName());
         statement.bindString(3, entity.getEmoji());
         statement.bindLong(4, entity.getSortOrder());
+      }
+    };
+    this.__insertionAdapterOfCategoryEntity_1 = new EntityInsertionAdapter<CategoryEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR IGNORE INTO `categories` (`id`,`name`,`emoji`,`sortOrder`) VALUES (nullif(?, 0),?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final CategoryEntity entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindString(2, entity.getName());
+        statement.bindString(3, entity.getEmoji());
+        statement.bindLong(4, entity.getSortOrder());
+      }
+    };
+    this.__preparedStmtOfDeleteAll = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM categories";
+        return _query;
       }
     };
     this.__preparedStmtOfUpdate = new SharedSQLiteStatement(__db) {
@@ -101,6 +129,48 @@ public final class CategoryDao_Impl implements CategoryDao {
           return _result;
         } finally {
           __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object insertIgnore(final CategoryEntity category,
+      final Continuation<? super Long> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Long>() {
+      @Override
+      @NonNull
+      public Long call() throws Exception {
+        __db.beginTransaction();
+        try {
+          final Long _result = __insertionAdapterOfCategoryEntity_1.insertAndReturnId(category);
+          __db.setTransactionSuccessful();
+          return _result;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object deleteAll(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteAll.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfDeleteAll.release(_stmt);
         }
       }
     }, $completion);

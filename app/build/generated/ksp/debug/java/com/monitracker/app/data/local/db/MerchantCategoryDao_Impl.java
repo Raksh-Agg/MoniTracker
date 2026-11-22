@@ -34,6 +34,8 @@ public final class MerchantCategoryDao_Impl implements MerchantCategoryDao {
 
   private final EntityInsertionAdapter<MerchantCategoryEntity> __insertionAdapterOfMerchantCategoryEntity;
 
+  private final SharedSQLiteStatement __preparedStmtOfDeleteAll;
+
   private final SharedSQLiteStatement __preparedStmtOfUpdateCount;
 
   public MerchantCategoryDao_Impl(@NonNull final RoomDatabase __db) {
@@ -51,6 +53,14 @@ public final class MerchantCategoryDao_Impl implements MerchantCategoryDao {
         statement.bindString(1, entity.getVendor());
         statement.bindString(2, entity.getCategory());
         statement.bindLong(3, entity.getCount());
+      }
+    };
+    this.__preparedStmtOfDeleteAll = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM merchant_categories";
+        return _query;
       }
     };
     this.__preparedStmtOfUpdateCount = new SharedSQLiteStatement(__db) {
@@ -77,6 +87,29 @@ public final class MerchantCategoryDao_Impl implements MerchantCategoryDao {
           return Unit.INSTANCE;
         } finally {
           __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object deleteAll(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteAll.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfDeleteAll.release(_stmt);
         }
       }
     }, $completion);
@@ -146,6 +179,41 @@ public final class MerchantCategoryDao_Impl implements MerchantCategoryDao {
         _statement.release();
       }
     });
+  }
+
+  @Override
+  public Object getAllOnce(final Continuation<? super List<MerchantCategoryEntity>> $completion) {
+    final String _sql = "SELECT * FROM merchant_categories ORDER BY count DESC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<MerchantCategoryEntity>>() {
+      @Override
+      @NonNull
+      public List<MerchantCategoryEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfVendor = CursorUtil.getColumnIndexOrThrow(_cursor, "vendor");
+          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
+          final int _cursorIndexOfCount = CursorUtil.getColumnIndexOrThrow(_cursor, "count");
+          final List<MerchantCategoryEntity> _result = new ArrayList<MerchantCategoryEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final MerchantCategoryEntity _item;
+            final String _tmpVendor;
+            _tmpVendor = _cursor.getString(_cursorIndexOfVendor);
+            final String _tmpCategory;
+            _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
+            final int _tmpCount;
+            _tmpCount = _cursor.getInt(_cursorIndexOfCount);
+            _item = new MerchantCategoryEntity(_tmpVendor,_tmpCategory,_tmpCount);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
   }
 
   @Override

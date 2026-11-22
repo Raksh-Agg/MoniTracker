@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoniTracker — Obsidian & Champagne Palette</title>
+<style>
+  :root {
+    --bg: #141414;
+    --surface: #222222;
+    --surface-raised: #2D2B27;
+    --primary: #C6A96C;
+    --accent: #E6D5AB;
+    --elevated: #35332E;
+    --text: #F0EEE9;
+    --text-secondary: #AAA69D;
+    --outline: #49443A;
+    --credit: #4CAF50;
+    --debit: #F44336;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse at 12% 0%, #28241c 0, transparent 35%), var(--bg);
+    color: var(--text); line-height: 1.5;
+  }
+  .wrap { max-width: 1120px; margin: auto; }
+  header { margin-bottom: 34px; }
+  .eyebrow { color: var(--primary); text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 700; }
+  h1 { margin: 8px 0 6px; font-size: clamp(30px, 5vw, 46px); letter-spacing: -.04em; }
+  .subtitle { color: var(--text-secondary); max-width: 680px; }
+  h2 { margin: 36px 0 14px; font-size: 19px; letter-spacing: -.015em; }
+  .panel { background: linear-gradient(145deg, #242321, #1b1b1a); border: 1px solid #35332e; border-radius: 20px; padding: 22px; box-shadow: 0 14px 36px #0005, inset 0 1px 0 #ffffff08; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid #ffffff12; border-radius: 13px; overflow: hidden; cursor: pointer; transition: transform .16s, border-color .16s; background: #1d1d1c; }
+  .swatch:hover { transform: translateY(-3px); border-color: #C6A96C88; }
+  .sample { height: 76px; position: relative; }
+  .sample::after { content: "Click to copy"; position: absolute; right: 9px; bottom: 7px; color: #ffffffb8; font-size: 10px; opacity: 0; transition: opacity .15s; }
+  .swatch:hover .sample::after { opacity: 1; }
+  .swatch-info { padding: 11px 12px 13px; }
+  .swatch-name { font-weight: 650; font-size: 14px; }
+  .hex { color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; margin-top: 3px; }
+  .buttons-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .button-card { border: 1px solid #35332e; background: #1b1b1a; border-radius: 16px; padding: 18px; }
+  .button-label { color: #a9a59d; font-size: 12px; margin-bottom: 12px; }
+  button { font: inherit; cursor: pointer; }
+  .btn { width: 100%; border-radius: 12px; padding: 13px 16px; font-weight: 650; position: relative; overflow: hidden; transition: transform .15s, filter .15s; }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn:active { transform: translateY(1px) scale(.99); }
+  .btn-gold {
+    color: #191713; border: 1px solid #e7d2a0;
+    background: linear-gradient(180deg, #E7D3A3 0%, #C6A96C 46%, #A98A4E 100%);
+    box-shadow: 0 7px 18px #c6a96c28, inset 0 1px 0 #fff8dc90, inset 0 -1px 0 #745d36;
+  }
+  .btn-gold::before { content: ""; position: absolute; inset: 0 0 52%; background: linear-gradient(180deg, #ffffff50, transparent); pointer-events: none; }
+  .btn-secondary { color: #E6D5AB; border: 1px solid #62563f; background: linear-gradient(180deg, #33312b, #242321); box-shadow: inset 0 1px 0 #ffffff0b, 0 5px 14px #0002; }
+  .btn-outline { color: #D8C49A; border: 1px solid #8E784F; background: #201f1c; box-shadow: inset 0 1px 0 #ffffff0a; }
+  .btn-quiet { color: #B7B2A8; border: 1px solid transparent; background: #2b2a27; }
+  .preview { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr); gap: 18px; }
+  .mock-card { background: #171716; border: 1px solid #34332f; border-radius: 18px; padding: 18px; }
+  .mock-title { font-size: 12px; color: #aaa69d; margin-bottom: 6px; }
+  .balance { font-size: 28px; font-weight: 750; letter-spacing: -.03em; margin: 4px 0 16px; }
+  .transaction { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #ffffff0d; font-size: 14px; }
+  .transaction small { display: block; color: #9b978f; margin-top: 2px; }
+  .credit { color: var(--credit); font-weight: 650; }
+  .debit { color: var(--debit); font-weight: 650; }
+  .chip { border-radius: 999px; padding: 5px 10px; font-size: 11px; color: #D7C39B; background: #C6A96C1c; border: 1px solid #C6A96C33; display: inline-block; }
+  .note { margin-top: 14px; color: #aaa69d; font-size: 13px; }
+  .footer { margin: 32px 0 0; color: #77736b; font-size: 12px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 18px); opacity: 0; background: #292824; color: #F0EEE9; border: 1px solid #C6A96C55; border-radius: 999px; padding: 10px 16px; box-shadow: 0 8px 30px #0008; transition: all .2s; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 700px) { body { padding: 18px; } .preview { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MoniTracker · Theme exploration</div>
+    <h1>Obsidian &amp; Champagne</h1>
+    <p class="subtitle">A quiet luxury palette: deep charcoal surfaces, warm metallic accents, and restrained shine. Credit and debit retain their familiar green and red signals.</p>
+  </header>
+
+
+  <h2>Core palette</h2>
+  <section class="swatches">
+    <div class="swatch" onclick="copyColor('#141414')"><div class="sample" style="background:#141414"></div><div class="swatch-info"><div class="swatch-name">Obsidian · Background</div><div class="hex">#141414</div></div></div>
+    <div class="swatch" onclick="copyColor('#222222')"><div class="sample" style="background:#222222"></div><div class="swatch-info"><div class="swatch-name">Charcoal · Surface</div><div class="hex">#222222</div></div></div>
+    <div class="swatch" onclick="copyColor('#C6A96C')"><div class="sample" style="background:#C6A96C"></div><div class="swatch-info"><div class="swatch-name">Champagne · Primary</div><div class="hex">#C6A96C</div></div></div>
+    <div class="swatch" onclick="copyColor('#E6D5AB')"><div class="sample" style="background:#E6D5AB"></div><div class="swatch-info"><div class="swatch-name">Pale Gold · Accent</div><div class="hex">#E6D5AB</div></div></div>
+    <div class="swatch" onclick="copyColor('#35332E')"><div class="sample" style="background:#35332E"></div><div class="swatch-info"><div class="swatch-name">Warm Graphite · Elevated</div><div class="hex">#35332E</div></div></div>
+    <div class="swatch" onclick="copyColor('#F0EEE9')"><div class="sample" style="background:#F0EEE9"></div><div class="swatch-info"><div class="swatch-name">Ivory · Main text</div><div class="hex">#F0EEE9</div></div></div>
+    <div class="swatch" onclick="copyColor('#AAA69D')"><div class="sample" style="background:#AAA69D"></div><div class="swatch-info"><div class="swatch-name">Warm Grey · Secondary text</div><div class="hex">#AAA69D</div></div></div>
+    <div class="swatch" onclick="copyColor('#49443A')"><div class="sample" style="background:#49443A"></div><div class="swatch-info"><div class="swatch-name">Bronze Grey · Outline</div><div class="hex">#49443A</div></div></div>
+  </section>
+
+
+  <h2>Button treatments</h2>
+  <section class="panel">
+    <div class="buttons-demo">
+      <div class="button-card"><div class="button-label">Primary · glossy gold</div><button class="btn btn-gold">＋ Add Transaction</button></div>
+      <div class="button-card"><div class="button-label">Secondary · elevated</div><button class="btn btn-secondary">View Transactions</button></div>
+      <div class="button-card"><div class="button-label">Outlined · low emphasis</div><button class="btn btn-outline">Choose Category</button></div>
+      <div class="button-card"><div class="button-label">Quiet · minimal</div><button class="btn btn-quiet">Cancel</button></div>
+    </div>
+    <p class="note">Use the gold glossy style sparingly for the most important actions. Keep secondary actions darker and quieter to avoid making every button compete for attention.</p>
+  </section>
+
+
+  <h2>In-app preview</h2>
+  <section class="preview">
+    <div class="mock-card">
+      <div class="mock-title">Total balance</div>
+      <div class="balance">₹48,520.00</div>
+      <span class="chip">October overview</span>
+      <div style="height:16px"></div>
+      <button class="btn btn-gold">＋ Add Transaction</button>
+      <div style="height:12px"></div>
+      <button class="btn btn-secondary">See all activity</button>
+    </div>
+    <div class="mock-card">
+      <div class="mock-title">Recent activity</div>
+      <div class="transaction"><div>Salary<small>Income · Today</small></div><span class="credit">+₹42,000</span></div>
+      <div class="transaction"><div>Food delivery<small>Food · Today</small></div><span class="debit">−₹420</span></div>
+      <div class="transaction"><div>Cab ride<small>Transport · Yesterday</small></div><span class="debit">−₹185</span></div>
+      <div class="transaction"><div>Refund<small>Shopping · Yesterday</small></div><span class="credit">+₹799</span></div>
+    </div>
+  </section>
+
+  <h2>Financial signal colors</h2>
+  <section class="swatches">
+    <div class="swatch" onclick="copyColor('#4CAF50')"><div class="sample" style="background:#4CAF50"></div><div class="swatch-info"><div class="swatch-name">Credit green</div><div class="hex">#4CAF50</div></div></div>
+    <div class="swatch" onclick="copyColor('#F44336')"><div class="sample" style="background:#F44336"></div><div class="swatch-info"><div class="swatch-name">Debit red</div><div class="hex">#F44336</div></div></div>
+  </section>
+  <p class="note">Green and red are reserved for financial meaning—income, expense, credit, debit, and related indicators. Avoid using them for generic navigation or actions.</p>
+  <div class="footer">Palette reference · Click any swatch to copy its hex code.</div>
+</div>
+<div id="toast">Copied color</div>
+<script>
+  let toastTimer;
+  async function copyColor(hex) {
+    try {
+      await navigator.clipboard.writeText(hex);
+      const toast = document.getElementById('toast');
+      toast.textContent = 'Copied ' + hex;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+    } catch (e) {
+      prompt('Copy this color:', hex);
+    }
+  }
+</script>
+</body>
+</html>

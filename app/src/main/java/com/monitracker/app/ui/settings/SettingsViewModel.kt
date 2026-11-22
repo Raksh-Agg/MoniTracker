@@ -1,14 +1,17 @@
 package com.monitracker.app.ui.settings
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.monitracker.app.data.backup.BackupManager
 import com.monitracker.app.data.local.db.CategoryDao
 import com.monitracker.app.data.local.db.CategoryEntity
 import com.monitracker.app.data.repository.PaymentRepository
 import com.monitracker.app.data.sms.SmsInboxScanner
 import com.monitracker.app.data.sms.SmsProcessor
 import com.monitracker.app.data.sms.samplePaymentSms
+import com.monitracker.app.notifications.SpendReports
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +28,7 @@ class SettingsViewModel @Inject constructor(
     private val paymentRepository: PaymentRepository,
     private val categoryDao: CategoryDao,
     private val appPreferences: com.monitracker.app.data.AppPreferences,
+    private val backupManager: BackupManager,
     @ApplicationContext private val appContext: Context
 ) : ViewModel() {
 
@@ -169,6 +173,47 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             paymentRepository.deleteAllPayments()
             _message.value = "All transactions deleted"
+        }
+    }
+
+    // --- Backup / restore ------------------------------------------------
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val stats = backupManager.exportTo(uri)
+                _message.value =
+                    "Backup exported: ${stats.payments} transactions, ${stats.categories} categories"
+            } catch (e: Exception) {
+                _message.value = "Export failed: ${e.message}"
+            }
+        }
+    }
+
+    fun importBackup(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val stats = backupManager.importFrom(uri)
+                _message.value = "Backup restored: ${stats.payments} transactions"
+            } catch (e: Exception) {
+                _message.value = "Import failed: ${e.message}"
+            }
+        }
+    }
+
+    /** Post the daily report immediately so the content can be checked. */
+    fun sendTestReport() {
+        viewModelScope.launch {
+            try {
+                val posted = SpendReports.sendDailyNow(appContext)
+                _message.value = if (posted) {
+                    "Test notification sent"
+                } else {
+                    "Notifications are blocked — allow them in system settings"
+                }
+            } catch (e: Exception) {
+                _message.value = "Notification failed: ${e.message}"
+            }
         }
     }
 

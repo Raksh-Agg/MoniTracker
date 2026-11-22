@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.navigation
 
+import android.net.Uri
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -26,6 +28,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.monitracker.app.ui.category.CategoryTransactionsScreen
 import com.monitracker.app.ui.dashboard.DashboardScreen
 import com.monitracker.app.ui.settings.SettingsScreen
 import com.monitracker.app.ui.transactions.TransactionDetailScreen
@@ -44,10 +47,28 @@ val bottomDestinations = listOf(
 )
 
 @Composable
-fun MoniTrackerApp() {
+fun MoniTrackerApp(
+    openTab: String? = null,
+    onTabOpened: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+
+    // Opened from a notification: jump straight to the requested tab
+    // (e.g. tapping the spend report opens Transactions).
+    LaunchedEffect(openTab) {
+        if (openTab != null) {
+            navController.navigate(openTab) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+            onTabOpened()
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -59,11 +80,14 @@ fun MoniTrackerApp() {
                 bottomDestinations.forEach { destination ->
                     // A transaction detail page belongs to the Transactions tab:
                     // keep that tab highlighted and let its button pop back to
-                    // the list instead of restoring the detail screen.
+                    // the list instead of restoring the detail screen. The
+                    // category view belongs to the Dashboard tab.
                     val onDetail = currentDestination?.route?.startsWith("transaction/") == true
+                    val onCategoryView = currentDestination?.route?.startsWith("category/") == true
                     val selected = currentDestination?.hierarchy
                         ?.any { it.route == destination.route } == true ||
-                        (onDetail && destination.route == "transactions")
+                        (onDetail && destination.route == "transactions") ||
+                        (onCategoryView && destination.route == "dashboard")
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
@@ -119,6 +143,21 @@ fun MoniTrackerApp() {
                             restoreState = true
                         }
                     },
+                    onOpenTransaction = { id -> navController.navigate("transaction/$id") },
+                    onOpenCategory = { category, month ->
+                        navController.navigate("category/${Uri.encode(category)}/$month")
+                    }
+                )
+            }
+            composable(
+                route = "category/{category}/{month}",
+                arguments = listOf(
+                    navArgument("category") { type = NavType.StringType },
+                    navArgument("month") { type = NavType.StringType }
+                )
+            ) {
+                CategoryTransactionsScreen(
+                    onBack = { navController.popBackStack() },
                     onOpenTransaction = { id -> navController.navigate("transaction/$id") }
                 )
             }

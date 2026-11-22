@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,23 +51,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.domain.model.TransactionType
 import com.monitracker.app.ui.components.TransactionRow
 import com.monitracker.app.ui.components.emojiFor
 import com.monitracker.app.ui.components.formatAmount
+import com.monitracker.app.ui.components.groupedTransactionItems
 import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-private val dateHeaderFormat = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale.ENGLISH)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
+@OptIn(ExperimentalMaterial3Api::class)@Composable
 fun TransactionsScreen(
     onOpenTransaction: (Long) -> Unit,
     viewModel: TransactionsViewModel = hiltViewModel()
@@ -200,7 +191,7 @@ fun TransactionsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 96.dp)
                 ) {
-                    groupedByDate(
+                    groupedTransactionItems(
                         transactions = transactions,
                         highlightEnabled = highlightEnabled,
                         onToggleHighlight = viewModel::toggleHighlight,
@@ -229,43 +220,6 @@ fun TransactionsScreen(
                 showAddDialog = false
             }
         )
-    }
-}
-
-private fun LazyListScope.groupedByDate(
-    transactions: List<PaymentEntity>,
-    highlightEnabled: Boolean,
-    onToggleHighlight: (Long) -> Unit,
-    onSelect: (Long) -> Unit
-) {
-    val zone = ZoneId.systemDefault()
-    val today = LocalDate.now()
-    val grouped = transactions.groupBy {
-        Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate()
-    }
-    grouped.forEach { (date, items) ->
-        val header = when (date) {
-            today -> "Today"
-            today.minusDays(1) -> "Yesterday"
-            else -> date.format(dateHeaderFormat)
-        }
-        item(key = "header-$date") {
-            Text(
-                text = header,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-        }
-        items(items.size, key = { items[it].id }) { index ->
-            TransactionRow(
-                payment = items[index],
-                highlightEnabled = highlightEnabled,
-                onToggleHighlight = { onToggleHighlight(items[index].id) },
-                onClick = { onSelect(items[index].id) }
-            )
-        }
     }
 }
 
