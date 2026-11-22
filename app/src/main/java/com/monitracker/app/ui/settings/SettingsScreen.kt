@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,18 +21,15 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +45,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monitracker.app.data.local.db.CategoryEntity
+import com.monitracker.app.ui.components.MoniPrimaryButton
+import com.monitracker.app.ui.components.MoniSecondaryButton
+import com.monitracker.app.ui.components.MoniTextButton
 import com.monitracker.app.ui.components.formatAmount
+import com.monitracker.app.ui.theme.DebitRed
+import com.monitracker.app.ui.theme.MutedStone
+import com.monitracker.app.ui.theme.PaleChampagne
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
@@ -82,7 +86,7 @@ fun SettingsScreen(
             title = { Text("Notice") },
             text = { Text(msg) },
             confirmButton = {
-                TextButton(onClick = viewModel::consumeMessage) { Text("OK") }
+                MoniTextButton(onClick = viewModel::consumeMessage) { Text("OK") }
             }
         )
     }
@@ -110,7 +114,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Resync: dedup-only pass (adds new messages, never re-parses).
-                    OutlinedButton(
+                    MoniSecondaryButton(
                         onClick = viewModel::resyncInbox,
                         enabled = !scanning,
                         modifier = Modifier.weight(1f)
@@ -127,7 +131,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     // Rescan: full re-filter through Monix (replaces/removes
                     // legacy rows) — requires confirmation.
-                    Button(
+                    MoniPrimaryButton(
                         onClick = { showConfirmRescan = true },
                         enabled = !scanning,
                         modifier = Modifier.weight(1f)
@@ -157,13 +161,16 @@ fun SettingsScreen(
                             )
                         },
                         confirmButton = {
-                            TextButton(onClick = {
+                            MoniTextButton(onClick = {
                                 showConfirmRescan = false
                                 viewModel.rescanInbox()
                             }) { Text("Rescan") }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showConfirmRescan = false }) {
+                            MoniTextButton(
+                                onClick = { showConfirmRescan = false },
+                                contentColor = MutedStone
+                            ) {
                                 Text("Cancel")
                             }
                         }
@@ -178,7 +185,7 @@ fun SettingsScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
+                MoniSecondaryButton(
                     onClick = viewModel::loadSampleData,
                     enabled = !scanning,
                     modifier = Modifier.fillMaxWidth()
@@ -246,7 +253,7 @@ fun SettingsScreen(
                             Icon(
                                 Icons.Filled.Edit,
                                 contentDescription = "Edit ${category.name}",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = PaleChampagne
                             )
                         }
                         IconButton(onClick = { viewModel.deleteCategory(category) }) {
@@ -257,10 +264,10 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = { showAddCategory = true }) {
+                MoniTextButton(onClick = { showAddCategory = true }) {
                     Icon(Icons.Filled.Add, contentDescription = null)
                     Spacer(modifier = Modifier.size(4.dp))
                     Text("Add category")
@@ -277,7 +284,7 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
+                MoniSecondaryButton(
                     onClick = viewModel::sendTestReport,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -289,14 +296,14 @@ fun SettingsScreen(
         // --- Danger zone ---------------------------------------------------
         item {
             SectionCard(title = "Data") {
-                OutlinedButton(
+                MoniSecondaryButton(
                     onClick = { exportLauncher.launch("monitracker-backup.json") },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Export backup")
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
+                MoniSecondaryButton(
                     onClick = { showImportConfirm = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -310,9 +317,11 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
+                MoniSecondaryButton(
                     onClick = { showClearConfirm = true },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    contentColor = DebitRed,
+                    borderColor = DebitRed.copy(alpha = 0.45f)
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Spacer(modifier = Modifier.size(8.dp))
@@ -354,13 +363,19 @@ fun SettingsScreen(
             title = { Text("Clear all transactions?") },
             text = { Text("All stored transactions will be permanently deleted.") },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.clearAllTransactions()
-                    showClearConfirm = false
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                MoniTextButton(
+                    onClick = {
+                        viewModel.clearAllTransactions()
+                        showClearConfirm = false
+                    },
+                    contentColor = DebitRed
+                ) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) { Text("Cancel") }
+                MoniTextButton(
+                    onClick = { showClearConfirm = false },
+                    contentColor = MutedStone
+                ) { Text("Cancel") }
             }
         )
     }
@@ -376,13 +391,16 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                MoniTextButton(onClick = {
                     showImportConfirm = false
                     importLauncher.launch(arrayOf("*/*"))
                 }) { Text("Choose file") }
             },
             dismissButton = {
-                TextButton(onClick = { showImportConfirm = false }) { Text("Cancel") }
+                MoniTextButton(
+                    onClick = { showImportConfirm = false },
+                    contentColor = MutedStone
+                ) { Text("Cancel") }
             }
         )
     }
@@ -396,7 +414,11 @@ private fun SectionCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -442,13 +464,16 @@ private fun CategoryDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            MoniTextButton(
                 enabled = name.isNotBlank(),
                 onClick = { onConfirm(name, emoji) }
             ) { Text("Save") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            MoniTextButton(
+                onClick = onDismiss,
+                contentColor = MutedStone
+            ) { Text("Cancel") }
         }
     )
 }

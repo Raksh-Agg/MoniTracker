@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="teal_500">#FF009688</color>
-    <color name="teal_700">#FF00796B</color>
-    <color name="amber_500">#FFFFC107</color>
-    <color name="amber_700">#FFFFA000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="black">#FF000000</color>
+    <!-- Obsidian & Champagne palette (mirrors ui/theme/Theme.kt) -->
+    <color name="obsidian">#FF141414</color>
+    <color name="charcoal">#FF222222</color>
+    <color name="warm_graphite">#FF35332E</color>
+    <color name="champagne">#FFC6A96C</color>
+    <color name="pale_champagne">#FFE6D5AB</color>
+    <color name="warm_ivory">#FFF0EEE9</color>
+    <color name="muted_stone">#FFA9A49A</color>
+    <color name="bronze_outline">#FF48443B</color>
+
+    <!-- Reserved financial signal colors -->
     <color name="green_credit">#FF4CAF50</color>
     <color name="red_debit">#FFF44336</color>
-    <color name="surface_light">#FFF5F7FA</color>
-    <color name="on_surface_light">#FF1C1B1F</color>
-    <color name="footer_light">#FFB9EFD4</color>
-    <color name="footer_dark">#FF1E5240</color>
-    <color name="status_aurora">#FF14523B</color>
+
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
 </resources>

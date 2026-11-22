@@ -13,13 +13,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -33,6 +37,9 @@ import com.monitracker.app.ui.dashboard.DashboardScreen
 import com.monitracker.app.ui.settings.SettingsScreen
 import com.monitracker.app.ui.transactions.TransactionDetailScreen
 import com.monitracker.app.ui.transactions.TransactionsScreen
+import com.monitracker.app.ui.theme.Champagne
+import com.monitracker.app.ui.theme.MutedStone
+import com.monitracker.app.ui.theme.PaleChampagne
 
 data class TopLevelDestination(
     val route: String,
@@ -72,10 +79,20 @@ fun MoniTrackerApp(
 
     Scaffold(
         bottomBar = {
-            // Matches the system navigation bar color set in the XML theme,
-            // so the app footer and the 3-button strip read as one surface.
+            // A hairline separates the charcoal footer from the obsidian
+            // content, so the navigation reads as an intentional surface.
+            val dividerColor = MaterialTheme.colorScheme.outlineVariant
             NavigationBar(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 0.dp,
+                modifier = Modifier.drawBehind {
+                    drawLine(
+                        color = dividerColor,
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, 0f),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
             ) {
                 bottomDestinations.forEach { destination ->
                     // A transaction detail page belongs to the Transactions tab:
@@ -115,7 +132,14 @@ fun MoniTrackerApp(
                             }
                         },
                         icon = { Icon(destination.icon, contentDescription = destination.label) },
-                        label = { Text(destination.label) }
+                        label = { Text(destination.label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = PaleChampagne,
+                            selectedTextColor = PaleChampagne,
+                            indicatorColor = Champagne.copy(alpha = 0.16f),
+                            unselectedIconColor = MutedStone,
+                            unselectedTextColor = MutedStone
+                        )
                     )
                 }
             }

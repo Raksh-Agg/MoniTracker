@@ -776,7 +776,7 @@ public class LibrariesForLibsInPluginsBlock extends AbstractExternalDependencyFa
         public ComposeVersionAccessors(ProviderFactory providers, DefaultVersionCatalog config) { super(providers, config); }
 
             /**
-             * Returns the version associated to this alias: compose.bom (2024.02.00)
+             * Returns the version associated to this alias: compose.bom (2024.05.00)
              * If the version is a rich version and that its not expressible as a
              * single version string, then an empty string is returned.
              * This version was declared in catalog libs.versions.toml

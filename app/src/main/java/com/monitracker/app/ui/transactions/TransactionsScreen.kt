@@ -29,13 +29,11 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,12 +50,19 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monitracker.app.domain.model.TransactionType
+import com.monitracker.app.ui.components.MoniFab
+import com.monitracker.app.ui.components.MoniTextButton
 import com.monitracker.app.ui.components.TransactionRow
 import com.monitracker.app.ui.components.emojiFor
 import com.monitracker.app.ui.components.formatAmount
 import com.monitracker.app.ui.components.groupedTransactionItems
+import com.monitracker.app.ui.theme.BronzeOutline
+import com.monitracker.app.ui.theme.Champagne
 import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
+import com.monitracker.app.ui.theme.DimGrey
+import com.monitracker.app.ui.theme.MutedStone
+import com.monitracker.app.ui.theme.PaleChampagne
 
 @OptIn(ExperimentalMaterial3Api::class)@Composable
 fun TransactionsScreen(
@@ -99,7 +104,11 @@ fun TransactionsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = viewModel::previousMonth) {
-                    Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "Previous month")
+                    Icon(
+                        Icons.Filled.KeyboardArrowLeft,
+                        contentDescription = "Previous month",
+                        tint = PaleChampagne
+                    )
                 }
                 Text(
                     text = monthLabel,
@@ -112,8 +121,7 @@ fun TransactionsScreen(
                     Icon(
                         Icons.Filled.KeyboardArrowRight,
                         contentDescription = "Next month",
-                        tint = if (canGoNext) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                        tint = if (canGoNext) PaleChampagne else DimGrey
                     )
                 }
             }
@@ -138,18 +146,32 @@ fun TransactionsScreen(
                 FilterChip(
                     selected = typeFilter == TypeFilter.ALL,
                     onClick = { viewModel.setTypeFilter(TypeFilter.ALL) },
-                    label = { Text("All") }
+                    label = { Text("All") },
+                    border = BorderStroke(
+                        1.dp,
+                        if (typeFilter == TypeFilter.ALL) {
+                            Champagne.copy(alpha = 0.65f)
+                        } else {
+                            BronzeOutline
+                        }
+                    ),
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = Color.Transparent,
+                        labelColor = MutedStone,
+                        selectedContainerColor = Champagne.copy(alpha = 0.16f),
+                        selectedLabelColor = PaleChampagne
+                    )
                 )
                 // Red outline for debits, green for credits
                 FilterChip(
                     selected = typeFilter == TypeFilter.DEBIT,
                     onClick = { viewModel.setTypeFilter(TypeFilter.DEBIT) },
                     label = { Text("Debits") },
-                    border = BorderStroke(1.dp, DebitRed),
+                    border = BorderStroke(1.dp, DebitRed.copy(alpha = 0.8f)),
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = Color.Transparent,
                         labelColor = DebitRed,
-                        selectedContainerColor = DebitRed.copy(alpha = 0.15f),
+                        selectedContainerColor = DebitRed.copy(alpha = 0.18f),
                         selectedLabelColor = DebitRed
                     )
                 )
@@ -157,11 +179,11 @@ fun TransactionsScreen(
                     selected = typeFilter == TypeFilter.CREDIT,
                     onClick = { viewModel.setTypeFilter(TypeFilter.CREDIT) },
                     label = { Text("Credits") },
-                    border = BorderStroke(1.dp, CreditGreen),
+                    border = BorderStroke(1.dp, CreditGreen.copy(alpha = 0.8f)),
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = Color.Transparent,
                         labelColor = CreditGreen,
-                        selectedContainerColor = CreditGreen.copy(alpha = 0.15f),
+                        selectedContainerColor = CreditGreen.copy(alpha = 0.18f),
                         selectedLabelColor = CreditGreen
                     )
                 )
@@ -201,7 +223,7 @@ fun TransactionsScreen(
             }
         }
 
-        FloatingActionButton(
+        MoniFab(
             onClick = { showAddDialog = true },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -267,12 +289,26 @@ private fun AddTransactionDialog(
                     FilterChip(
                         selected = type == TransactionType.DEBIT.name,
                         onClick = { type = TransactionType.DEBIT.name },
-                        label = { Text("Debit") }
+                        label = { Text("Debit") },
+                        border = BorderStroke(1.dp, DebitRed.copy(alpha = 0.8f)),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Color.Transparent,
+                            labelColor = DebitRed,
+                            selectedContainerColor = DebitRed.copy(alpha = 0.18f),
+                            selectedLabelColor = DebitRed
+                        )
                     )
                     FilterChip(
                         selected = type == TransactionType.CREDIT.name,
                         onClick = { type = TransactionType.CREDIT.name },
-                        label = { Text("Credit") }
+                        label = { Text("Credit") },
+                        border = BorderStroke(1.dp, CreditGreen.copy(alpha = 0.8f)),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Color.Transparent,
+                            labelColor = CreditGreen,
+                            selectedContainerColor = CreditGreen.copy(alpha = 0.18f),
+                            selectedLabelColor = CreditGreen
+                        )
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -286,12 +322,15 @@ private fun AddTransactionDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = valid, onClick = {
+            MoniTextButton(enabled = valid, onClick = {
                 onConfirm(vendor, amount!!, TransactionType.valueOf(type), category)
             }) { Text("Add") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            MoniTextButton(
+                onClick = onDismiss,
+                contentColor = MutedStone
+            ) { Text("Cancel") }
         }
     )
 }

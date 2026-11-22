@@ -27,11 +27,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,11 +49,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.monitracker.app.ui.components.MoniSecondaryButton
+import com.monitracker.app.ui.components.MoniTextButton
 import com.monitracker.app.ui.components.colorFor
 import com.monitracker.app.ui.components.emojiFor
 import com.monitracker.app.ui.components.formatAmount
 import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
+import com.monitracker.app.ui.theme.MutedStone
+import com.monitracker.app.ui.theme.PaleChampagne
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -88,7 +90,11 @@ fun TransactionDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = PaleChampagne
+                    )
                 }
                 Text(
                     text = "Transaction",
@@ -120,7 +126,11 @@ fun TransactionDetailScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = PaleChampagne
+                )
             }
             Text(
                 text = "Transaction",
@@ -198,12 +208,12 @@ fun TransactionDetailScreen(
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 DetailRow("Payment method", p.paymentMethod.ifBlank { "Unknown" })
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 DetailRow(
                     "Sender",
@@ -214,56 +224,56 @@ fun TransactionDetailScreen(
                 if (!p.institution.isNullOrBlank()) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Bank / institution", p.institution)
                 }
                 if (!p.merchantName.isNullOrBlank() && p.merchantName != p.vendor) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Merchant (matched)", p.merchantName)
                 }
                 if (!p.rawMerchant.isNullOrBlank() && p.rawMerchant != p.vendor) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Merchant (from SMS)", p.rawMerchant)
                 }
                 if (!p.upiVpa.isNullOrBlank()) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("UPI VPA", p.upiVpa)
                 }
                 if (p.availableBalance != null) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Balance after txn", formatAmount(p.availableBalance))
                 }
                 if (p.isSelfTransfer) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Self transfer", "Yes (internal movement)")
                 }
                 if (p.isReversed) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Reversed by refund", "Yes")
                 }
                 if (p.senderUnknown) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                     DetailRow("Sender status", "Unregistered (excluded from totals)")
                 }
@@ -408,24 +418,29 @@ fun TransactionDetailScreen(
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = {
+                        MoniTextButton(onClick = {
                             applyRequest = null
                             viewModel.applyToAllPast(pendingApply.first, pendingApply.second)
                         }) { Text("Update all ${past.size}") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { applyRequest = null }) {
+                        MoniTextButton(
+                            onClick = { applyRequest = null },
+                            contentColor = MutedStone
+                        ) {
                             Text("Only this one")
                         }
                     }
                 )
             }
 
-            OutlinedButton(
+            MoniSecondaryButton(
                 onClick = { confirmDelete = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(vertical = 12.dp),
+                contentColor = DebitRed,
+                borderColor = DebitRed.copy(alpha = 0.45f)
             ) {
                 Icon(
                     Icons.Filled.Delete,
@@ -433,7 +448,7 @@ fun TransactionDetailScreen(
                     tint = DebitRed
                 )
                 Spacer(modifier = Modifier.size(4.dp))
-                Text("Delete", color = DebitRed)
+                Text("Delete")
             }
 
             if (confirmDelete) {
@@ -442,14 +457,20 @@ fun TransactionDetailScreen(
                     title = { Text("Delete transaction?") },
                     text = { Text("This will permanently remove the transaction from your history.") },
                     confirmButton = {
-                        TextButton(onClick = {
-                            confirmDelete = false
-                            viewModel.delete()
-                            onBack()
-                        }) { Text("Delete", color = DebitRed) }
+                        MoniTextButton(
+                            onClick = {
+                                confirmDelete = false
+                                viewModel.delete()
+                                onBack()
+                            },
+                            contentColor = DebitRed
+                        ) { Text("Delete") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
+                        MoniTextButton(
+                            onClick = { confirmDelete = false },
+                            contentColor = MutedStone
+                        ) { Text("Cancel") }
                     }
                 )
             }

@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.category
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +32,7 @@ import com.monitracker.app.ui.components.emojiFor
 import com.monitracker.app.ui.components.formatAmount
 import com.monitracker.app.ui.components.groupedTransactionItems
 import com.monitracker.app.ui.theme.DebitRed
+import com.monitracker.app.ui.theme.PaleChampagne
 
 /**
  * Category view opened from the dashboard's Spending Breakdown: the month's
@@ -53,7 +55,11 @@ fun CategoryTransactionsScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = PaleChampagne
+                )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -77,6 +83,10 @@ fun CategoryTransactionsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             colors = CardDefaults.cardColors(
                 containerColor = colorFor(state.category).copy(alpha = 0.12f)
+            ),
+            border = BorderStroke(
+                1.dp,
+                colorFor(state.category).copy(alpha = 0.35f)
             )
         ) {
             Column(modifier = Modifier.padding(16.dp)) {

@@ -1,17 +1,16 @@
 R_DEF: Internal format may change without notice
 local
-color amber_500
-color amber_700
 color black
-color footer_dark
-color footer_light
+color bronze_outline
+color champagne
+color charcoal
 color green_credit
-color on_surface_light
+color muted_stone
+color obsidian
+color pale_champagne
 color red_debit
-color status_aurora
-color surface_light
-color teal_500
-color teal_700
+color warm_graphite
+color warm_ivory
 color white
 drawable ic_launcher_background
 drawable ic_launcher_foreground

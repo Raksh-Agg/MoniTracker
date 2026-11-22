@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.dashboard
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,10 +30,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.monitracker.app.ui.components.CategoryBreakdownBar
+import com.monitracker.app.ui.components.MoniTextButton
 import com.monitracker.app.ui.components.TransactionRow
 import com.monitracker.app.ui.components.formatAmount
+import com.monitracker.app.ui.theme.Champagne
+import com.monitracker.app.ui.theme.ChampagneSurface
 import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
+import com.monitracker.app.ui.theme.DimGrey
+import com.monitracker.app.ui.theme.PaleChampagne
 import java.time.YearMonth
 
 @Composable
@@ -69,7 +74,11 @@ fun DashboardScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = viewModel::previousMonth) {
-                Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "Previous month")
+                Icon(
+                    Icons.Filled.KeyboardArrowLeft,
+                    contentDescription = "Previous month",
+                    tint = PaleChampagne
+                )
             }
             Text(
                 text = state.monthLabel,
@@ -82,8 +91,7 @@ fun DashboardScreen(
                 Icon(
                     Icons.Filled.KeyboardArrowRight,
                     contentDescription = "Next month",
-                    tint = if (state.canGoNext) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    tint = if (state.canGoNext) PaleChampagne else DimGrey
                 )
             }
         }
@@ -98,14 +106,15 @@ fun DashboardScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                    containerColor = ChampagneSurface
+                ),
+                border = BorderStroke(1.dp, Champagne.copy(alpha = 0.25f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Net this month",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     val net = state.totalCredit - state.totalDebit
                     Text(
@@ -120,7 +129,7 @@ fun DashboardScreen(
                             Text(
                                 "Spent",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 formatAmount(state.totalDebit),
@@ -133,7 +142,7 @@ fun DashboardScreen(
                             Text(
                                 "Received",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 formatAmount(state.totalCredit),
@@ -146,7 +155,7 @@ fun DashboardScreen(
                             Text(
                                 "Transactions",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 state.transactionCount.toString(),
@@ -198,7 +207,7 @@ fun DashboardScreen(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onNavigateToTransactions) {
+                MoniTextButton(onClick = onNavigateToTransactions) {
                     Text("View all")
                 }
             }

@@ -1,5 +1,6 @@
 package com.monitracker.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.monitracker.app.data.local.db.PaymentEntity
 import com.monitracker.app.ui.theme.CreditGreen
 import com.monitracker.app.ui.theme.DebitRed
+import com.monitracker.app.ui.theme.HighlightAmber
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -56,27 +58,33 @@ val categoryEmojis = mapOf(
 
 fun emojiFor(category: String): String = categoryEmojis[category] ?: "📦"
 
-/** Distinct accent color per category, used for emoji chips and breakdown bars. */
+/**
+ * Distinct, slightly muted accent per category, used for emoji chips and
+ * breakdown bars. These deliberately stay away from champagne so the UI accent
+ * never reads as a category or as a financial signal.
+ */
+private val UncategorizedColor = Color(0xFF8C8880)
+
 private val categoryColors = mapOf(
-    "Food & Dining" to Color(0xFFFF8A65),
-    "Transport" to Color(0xFF4FC3F7),
-    "Fuel" to Color(0xFFFF7043),
-    "Shopping" to Color(0xFFBA68C8),
-    "Entertainment" to Color(0xFFF06292),
-    "Groceries" to Color(0xFF81C784),
-    "Bills" to Color(0xFFFFD54F),
-    "Utilities" to Color(0xFF4DB6AC),
-    "Health & Pharmacy" to Color(0xFF4DD0E1),
-    "Trips" to Color(0xFF7986CB),
-    "Sports" to Color(0xFFFFB74D),
-    "Investments & EMI" to Color(0xFF9575CD),
-    "Transfers" to Color(0xFF90A4AE),
-    "Other" to Color(0xFFA1887F),
-    "Uncategorized" to Color(0xFF9E9E9E)
+    "Food & Dining" to Color(0xFFC98B72),   // terracotta
+    "Transport" to Color(0xFF6F93C4),       // muted blue
+    "Fuel" to Color(0xFFC4774B),            // burnt orange
+    "Shopping" to Color(0xFFB18BC9),        // lavender
+    "Entertainment" to Color(0xFFC77E9A),   // dusty rose
+    "Groceries" to Color(0xFF8FAE8B),       // sage
+    "Bills" to Color(0xFFB39A5F),           // muted ochre
+    "Utilities" to Color(0xFF6FA8B5),       // muted cyan
+    "Health & Pharmacy" to Color(0xFF7BB5A8), // soft teal
+    "Trips" to Color(0xFF8B93C9),           // periwinkle
+    "Sports" to Color(0xFF9CA36C),          // olive
+    "Investments & EMI" to Color(0xFF8A82B8), // violet
+    "Transfers" to Color(0xFF8A98A6),       // blue grey
+    "Other" to Color(0xFFA89585),           // warm taupe
+    "Uncategorized" to UncategorizedColor
 )
 
 /** Return a color associated with a category (for UI chips/breaks). */
-fun colorFor(category: String): Color = categoryColors[category] ?: Color(0xFF9E9E9E)
+fun colorFor(category: String): Color = categoryColors[category] ?: UncategorizedColor
 
 private val currencyFormat = NumberFormat.getNumberInstance(Locale("en", "IN")).apply {
     minimumFractionDigits = 0
@@ -187,9 +195,6 @@ fun LazyListScope.groupedTransactionItems(
     }
 }
 
-/** Soft amber tint used on "reviewed" (highlighted) transaction cards. */
-private val HighlightAmber = Color(0xFFFFC107)
-
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun TransactionRow(
@@ -213,12 +218,15 @@ fun TransactionRow(
             .alpha(if (payment.isExcluded) 0.45f else 1f),
         colors = CardDefaults.cardColors(
             containerColor = if (payment.isHighlighted) {
-                // "Reviewed" rows carry a slightly different, warmer tint.
-                HighlightAmber.copy(alpha = 0.30f)
+                // "Reviewed" rows carry a soft amber tint over the dark surface.
+                HighlightAmber.copy(alpha = 0.20f)
             } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                MaterialTheme.colorScheme.surfaceContainerHigh
             }
-        )
+        ),
+        border = if (payment.isHighlighted) {
+            BorderStroke(1.dp, HighlightAmber.copy(alpha = 0.45f))
+        } else null
     ) {
         Row(
             modifier = Modifier

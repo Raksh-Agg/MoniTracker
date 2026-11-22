@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MoniTracker" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@color/status_aurora</item>
-        <item name="android:navigationBarColor">@color/footer_light</item>
+    <!--
+      Dark system chrome for the dark-first Obsidian theme. Keeping the window
+      background obsidian prevents a white launch flash before Compose draws.
+    -->
+    <style name="Theme.MoniTracker" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian</item>
+        <item name="android:statusBarColor">@color/obsidian</item>
+        <item name="android:navigationBarColor">@color/charcoal</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/champagne</item>
     </style>
 </resources>
