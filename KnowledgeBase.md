@@ -1,12 +1,12 @@
-# MoniTracker — Resume / Handoff
+# MoniTracker — Knowledge Base
 
 > **How to use this file:** start a new OpenCode/AI session with:
 >
-> `Read RESUME.md and prompt.txt, then continue from the snapshot below.`
+> `Read KnowledgeBase.md, then continue from the snapshot below.`
 >
 > This file is self-contained. No prior chat history is needed.
 >
-> **Last updated:** 2026-11-23, after the code-cleanup / APK-size task.
+> **Last updated:** 2026-11-29. `prompt.txt` (original task spec) has been deleted; this file (`KnowledgeBase.md`, formerly `RESUME.md`) is the single source of truth.
 
 ---
 
@@ -357,7 +357,7 @@ These are **intentionally not done**. Do not treat them as regressions.
 Use this template with the AI:
 
 ```text
-Read RESUME.md and prompt.txt first.
+Read KnowledgeBase.md first.
 
 Goal:
 <what to build/fix>
@@ -366,7 +366,7 @@ Likely files:
 <paths if known>
 
 Constraints:
-Follow RESUME.md section 2. Do not touch monix/. Leave changes uncommitted.
+Follow KnowledgeBase.md section 2. Do not touch monix/. Leave changes uncommitted.
 
 Done when:
 - ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:assembleRelease passes
@@ -401,5 +401,5 @@ Done when:
 - Debug keystore: `$HOME/.android/debug.keystore` (`androiddebugkey`, password
   `android`)
 - Android build-tools: `$HOME/Android/Sdk/build-tools/34.0.0`
-- Original task specification: `prompt.txt`
+- Original task specification: `prompt.txt` (deleted; contents were absorbed into this Knowledge Base)
 - R8 mapping: `app/build/outputs/mapping/release/mapping.txt`
